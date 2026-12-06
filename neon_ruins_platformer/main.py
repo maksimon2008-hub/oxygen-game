@@ -2536,7 +2536,8 @@ class Game:
         if not self.is_awakening_sector():
             return
         result = self.awakening_scene.update(dt, self.player)
-        self.camera_x = self.awakening_scene.camera_x
+        if self.awakening_scene.in_cinematic:
+            self.camera_x = self.awakening_scene.camera_x
         if result == "intro_finished":
             self.save_data["awakening_seen"] = True
             self.save_progress()
@@ -3928,33 +3929,44 @@ class Game:
             else:
                 self.complete_current_level()
 
-        # Sector 01: the intro owns its cinematic pan; after that, update
-        # the exploration camera exactly once, after player physics. A direct
-        # camera target avoids accumulated smoothing jitter on browser/mobile.
+        # VANTA's sector uses a true dead-zone camera. The camera stays
+        # completely still while the player moves through the middle 36% of
+        # the screen; outside that band it follows by the exact overflow only.
+        # No interpolation, velocity feedback, or second camera update.
         if self.is_awakening_sector():
             if self.awakening_scene.in_cinematic:
-                self.camera_x = self.awakening_scene.camera_x
+                self.camera_x = int(round(self.awakening_scene.camera_x))
             else:
                 max_camera = max(0.0, self.awakening_scene.WORLD_WIDTH - WIDTH)
-                self.camera_x = max(0.0, min(self.player.x - WIDTH * 0.39, max_camera))
+                player_center = self.player.x + self.player.w / 2
+                screen_x = player_center - self.camera_x
+                left_edge = WIDTH * 0.32
+                right_edge = WIDTH * 0.68
+                target_camera = self.camera_x
+                if screen_x < left_edge:
+                    target_camera = player_center - left_edge
+                elif screen_x > right_edge:
+                    target_camera = player_center - right_edge
+                self.camera_x = int(round(max(0.0, min(target_camera, max_camera))))
+            # The lab fits vertically; vertical camera movement only adds
+            # unnecessary motion while VANTA walks across the floor.
+            self.camera_y = 0.0
         else:
-            # Smooth camera for the remaining campaign sectors.
+            # Other campaign sectors retain their existing smooth camera.
             target = self.player.x - WIDTH * 0.39
             target = max(0.0, min(target, self.level.width - WIDTH))
             self.camera_x += (target - self.camera_x) * min(1.0, dt * 6.5)
-
-        # Sector 01 uses a vertical dead-zone camera; all other sectors keep their original framing.
-        if self.level_index == 0:
-            screen_y = self.player.y - self.camera_y
-            target_y = self.camera_y
-            if screen_y < 190:
-                target_y = self.player.y - 190
-            elif screen_y > 450:
-                target_y = self.player.y - 450
-            target_y = max(self.level.camera_top, min(target_y, self.level.camera_bottom))
-            self.camera_y += (target_y - self.camera_y) * min(1.0, dt * 5.5)
-        else:
-            self.camera_y = 0.0
+            if self.level_index == 0:
+                screen_y = self.player.y - self.camera_y
+                target_y = self.camera_y
+                if screen_y < 190:
+                    target_y = self.player.y - 190
+                elif screen_y > 450:
+                    target_y = self.player.y - 450
+                target_y = max(self.level.camera_top, min(target_y, self.level.camera_bottom))
+                self.camera_y += (target_y - self.camera_y) * min(1.0, dt * 5.5)
+            else:
+                self.camera_y = 0.0
 
         self.particles = [p for p in self.particles if p.update(dt)]
         self.update_arena_progression(dt)
