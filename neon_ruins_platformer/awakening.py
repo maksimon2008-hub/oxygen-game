@@ -37,6 +37,7 @@ class AwakeningScene:
         self.camera_x = 0.0
         self.generator_active = False
         self.message_timer = 0.0
+        self.dialog_timer = 0.0
         self.background = pygame.Surface((self.WORLD_WIDTH, height))
         self._build_background()
         self._dark_overlay = pygame.Surface((width, height), pygame.SRCALPHA)
@@ -85,10 +86,18 @@ class AwakeningScene:
             self.timer = 0.0
             self.power = 0.0
             return "generator_started"
+        if self.stage == "powered" and self.generator_active and self.is_near_generator(player_x):
+            self.generator_active = False
+            self.stage = "explore"
+            self.power = 0.0
+            self.timer = 0.0
+            self.message_timer = 2.0
+            return "generator_stopped"
         return None
 
     def update(self, dt: float, player) -> str | None:
         self.message_timer = max(0.0, self.message_timer - dt)
+        self.dialog_timer = max(0.0, self.dialog_timer - dt)
         if self.stage == "intro":
             self.timer += dt
             pan = min(1.0, self.timer / 3.2)
@@ -127,6 +136,7 @@ class AwakeningScene:
                 self.generator_active = True
                 self.power = 1.0
                 self.message_timer = 5.0
+                self.dialog_timer = 4.8
                 return "generator_online"
 
         # Once VANTA is free to explore, keep him framed with a smooth
@@ -171,18 +181,38 @@ class AwakeningScene:
             return
         if self.stage == "explore":
             objective = localize("FIND THE EMERGENCY GENERATOR")
-            hint = localize("E  //  ACTIVATE GENERATOR") if self.is_near_generator(player_x) else ""
+            hint = (("X  //  TURN GENERATOR ON" if self.controller_connected() else "ENTER  //  TURN GENERATOR ON")
+                    if self.is_near_generator(player_x) else "")
         elif self.stage == "powering":
             objective = localize("RESTORING POWER")
             hint = ""
         else:
             objective = localize("AWAKENING COMPLETE")
-            hint = localize("REACH THE OPEN AIRLOCK")
-        self._draw_panel(screen, pygame.Rect(22, 52, 420, 53), (5, 15, 20, 210), (55, 96, 93, 185))
+            hint = (("X  //  TURN GENERATOR OFF" if self.controller_connected() else "ENTER  //  TURN GENERATOR OFF")
+                    if self.is_near_generator(player_x) else localize("REACH THE OPEN AIRLOCK"))
+        self._draw_panel(screen, pygame.Rect(22, 52, 470, 53), (5, 15, 20, 210), (55, 96, 93, 185))
         screen.blit(font_s.render(objective, True, (191, 226, 205)), (36, 61))
         if hint:
             hint_surface = font_xs.render(hint, True, (120, 213, 203))
             screen.blit(hint_surface, (36, 84))
+        if self.dialog_timer > 0:
+            self._draw_vanta_dialog(screen, font_xs, font_s)
+
+    @staticmethod
+    def controller_connected() -> bool:
+        try:
+            return pygame.joystick.get_count() > 0
+        except pygame.error:
+            return False
+
+    def _draw_vanta_dialog(self, screen: pygame.Surface,
+                           font_xs: pygame.font.Font, font_s: pygame.font.Font) -> None:
+        panel = pygame.Rect(self.width // 2 - 245, self.height - 132, 490, 94)
+        self._draw_panel(screen, panel, (3, 10, 14, 232), (91, 150, 137, 220))
+        name = font_xs.render("VANTA", True, (107, 218, 183))
+        line = font_s.render("????????", True, (222, 235, 225))
+        screen.blit(name, (panel.x + 20, panel.y + 13))
+        screen.blit(line, (panel.x + 20, panel.y + 43))
 
     def _build_background(self) -> None:
         bg = self.background
