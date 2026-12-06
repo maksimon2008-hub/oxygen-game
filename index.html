@@ -30,6 +30,16 @@ async def custom_site():
     platform.window.transfer.hidden = false
     platform.window.canvas.style.visibility = "hidden"
 
+    # Visible startup checkpoints help identify where mobile Safari stalls.
+    def loader_status(message, progress):
+        status = platform.window.document.getElementById("status")
+        bar = platform.window.document.getElementById("progress")
+        if status:
+            status.innerText = message
+        if bar:
+            bar.value = progress
+
+    loader_status("PREPARING STORAGE", 5)
 
     bundle = "oxygen_web"
 
@@ -45,23 +55,29 @@ async def custom_site():
     # unpack filesystem from compressed archive into work dir
     if platform.window.location.host.find('.itch.zone')>0:
         import zipfile
+        loader_status("DOWNLOADING GAME DATA", 12)
         async with platform.fopen("oxygen_web.apk", "rb") as archive:
+            loader_status("EXTRACTING GAME DATA", 30)
             with zipfile.ZipFile(archive) as zip_ref:
                 zip_ref.extractall(appdir.as_posix())
     else:
         import tarfile
-        async with platform.fopen("oxygen_web.tar.gz?v=20261206-mobile-startup-nonblocking-1", "rb") as archive:
+        loader_status("DOWNLOADING GAME DATA", 12)
+        async with platform.fopen("oxygen_web.tar.gz?v=20261206-mobile-startup-nonblocking-2", "rb") as archive:
+            loader_status("EXTRACTING GAME DATA", 30)
             tar = tarfile.open(fileobj=archive, mode="r:gz")
             tar.extractall(path=appdir.as_posix(), filter='tar')
             tar.close()
 
+    loader_status("STARTING PYTHON RUNTIME", 48)
     # preloader will change to work dir and prepend it to sys.path
     platform.run_main(PyConfig, loaderhome= appdir / "assets", loadermain=None)
 
-
     # wait preloading complete : that includes images and wasm compilation of bundled modules
+    loader_status("LOADING GAME MODULES", 58)
     while embed.counter()<0:
         await asyncio.sleep(.1)
+    loader_status("STARTING OXYGEN", 82)
 
     main = appdir / "assets" / "main.py"
 
@@ -91,6 +107,7 @@ async def custom_site():
     def ui_callback(pkg):
         platform.window.infobox.innerText = f"installing {pkg}"
 
+    loader_status("INITIALIZING GAME", 92)
     await shell.source(main, callback=ui_callback)
 
     # if you don't reach that step
