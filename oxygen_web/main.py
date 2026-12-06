@@ -1644,49 +1644,25 @@ LEVELS.extend([
     }
 ])
 
-# Sector 11 is a direct import of the user's Level Editor map. It is isolated
-# from campaign progression and uses the editor's 32px tile coordinates.
+# Sector 11 // user's forest-to-cavern prototype, imported from Level Editor.
 LEVELS.append({
-    "name": "НОВЫЙ УРОВЕНЬ",
-    "subtitle": "TEST MAP // IMPORTED FROM LEVEL EDITOR",
+    "name": "ВЕРХНИЙ МИР",
+    "subtitle": "SECTOR 11 // THE DESCENT BEGINS",
     "editor_map": True,
+    "editor_objects": [{"type":"grass","x":0,"y":20},{"type":"grass","x":1,"y":20},{"type":"grass","x":2,"y":20},{"type":"grass","x":3,"y":20},{"type":"grass","x":4,"y":20},{"type":"grass","x":5,"y":20},{"type":"grass","x":6,"y":20},{"type":"grass","x":7,"y":20},{"type":"grass","x":8,"y":20},{"type":"grass","x":9,"y":20},{"type":"grass","x":10,"y":20},{"type":"grass","x":11,"y":20},{"type":"grass","x":12,"y":20},{"type":"grass","x":13,"y":20},{"type":"grass","x":14,"y":20},{"type":"grass","x":15,"y":20},{"type":"grass","x":16,"y":20},{"type":"grass","x":17,"y":20},{"type":"grass","x":18,"y":20},{"type":"grass","x":19,"y":20},{"type":"grass","x":20,"y":20},{"type":"grass","x":31,"y":20},{"type":"grass","x":32,"y":20},{"type":"grass","x":33,"y":20},{"type":"grass","x":34,"y":20},{"type":"grass","x":35,"y":20},{"type":"grass","x":36,"y":20},{"type":"grass","x":37,"y":20},{"type":"grass","x":38,"y":20},{"type":"grass","x":39,"y":20},{"type":"grass","x":40,"y":20},{"type":"grass","x":41,"y":20},{"type":"grass","x":42,"y":20},{"type":"grass","x":43,"y":20},{"type":"grass","x":44,"y":20},{"type":"grass","x":45,"y":20},{"type":"grass","x":46,"y":20},{"type":"grass","x":47,"y":20},{"type":"grass","x":48,"y":20},{"type":"grass","x":49,"y":20},{"type":"grass","x":50,"y":20},{"type":"grass","x":51,"y":20},{"type":"grass","x":52,"y":20},{"type":"grass","x":53,"y":20},{"type":"grass","x":54,"y":20},{"type":"grass","x":55,"y":20},{"type":"grass","x":56,"y":20},{"type":"grass","x":57,"y":20},{"type":"spawn","x":0,"y":19},{"type":"tree","x":3,"y":19},{"type":"tree","x":10,"y":19},{"type":"tree","x":17,"y":19},{"type":"tree","x":34,"y":19},{"type":"tree","x":41,"y":19},{"type":"tree","x":48,"y":19},{"type":"mushroom","x":6,"y":19},{"type":"mushroom","x":14,"y":19},{"type":"mushroom","x":37,"y":19},{"type":"mushroom","x":45,"y":19},{"type":"flower","x":20,"y":19},{"type":"checkpoint","x":56,"y":19},{"type":"exit","x":80,"y":19},{"type":"coin","x":75,"y":18},{"type":"moss","x":9,"y":20},{"type":"moss","x":10,"y":20},{"type":"moss","x":40,"y":20},{"type":"moss","x":41,"y":20},{"type":"dirt","x":0,"y":21},{"type":"dirt","x":1,"y":21},{"type":"dirt","x":2,"y":21},{"type":"dirt","x":3,"y":21},{"type":"dirt","x":4,"y":21},{"type":"dirt","x":5,"y":21},{"type":"dirt","x":6,"y":21},{"type":"dirt","x":7,"y":21},{"type":"dirt","x":8,"y":21},{"type":"dirt","x":9,"y":21},{"type":"dirt","x":10,"y":21},{"type":"dirt","x":11,"y":21},{"type":"dirt","x":12,"y":21},{"type":"dirt","x":13,"y":21},{"type":"dirt","x":14,"y":21},{"type":"dirt","x":15,"y":21},{"type":"dirt","x":16,"y":21},{"type":"dirt","x":17,"y":21},{"type":"dirt","x":18,"y":21},{"type":"dirt","x":19,"y":21},{"type":"dirt","x":20,"y":21},{"type":"dirt","x":19,"y":22},{"type":"dirt","x":20,"y":22},{"type":"dirt","x":19,"y":23},{"type":"dirt","x":20,"y":23},{"type":"dirt","x":19,"y":24},{"type":"dirt","x":20,"y":24},{"type":"dirt","x":19,"y":25},{"type":"dirt","x":20,"y":25},{"type":"dirt","x":19,"y":26},{"type":"dirt","x":20,"y":26},{"type":"dirt","x":19,"y":27},{"type":"dirt","x":20,"y":27},{"type":"dirt","x":19,"y":28},{"type":"dirt","x":20,"y":28},{"type":"dirt","x":19,"y":29},{"type":"dirt","x":20,"y":29},{"type":"dirt","x":19,"y":30},{"type":"dirt","x":20,"y":30},{"type":"dirt","x":19,"y":31},{"type":"dirt","x":20,"y":31},{"type":"dirt","x":31,"y":21},{"type":"dirt","x":32,"y":21},{"type":"dirt","x":33,"y":21},{"type":"dirt","x":31,"y":22},{"type":"dirt","x":32,"y":22},{"type":"dirt","x":33,"y":22},{"type":"dirt","x":31,"y":23},{"type":"dirt","x":32,"y":23},{"type":"dirt","x":33,"y":23},{"type":"dirt","x":34,"y":21},{"type":"dirt","x":35,"y":21},{"type":"dirt","x":36,"y":21},{"type":"dirt","x":37,"y":21},{"type":"dirt","x":38,"y":21},{"type":"dirt","x":39,"y":21},{"type":"dirt","x":40,"y":21},{"type":"dirt","x":41,"y":21},{"type":"dirt","x":42,"y":21},{"type":"dirt","x":43,"y":21},{"type":"dirt","x":44,"y":21},{"type":"dirt","x":45,"y":21},{"type":"dirt","x":46,"y":21},{"type":"dirt","x":47,"y":21},{"type":"dirt","x":48,"y":21},{"type":"dirt","x":49,"y":21},{"type":"dirt","x":50,"y":21},{"type":"dirt","x":51,"y":21},{"type":"dirt","x":31,"y":24},{"type":"dirt","x":32,"y":24},{"type":"dirt","x":33,"y":24},{"type":"dirt","x":31,"y":25},{"type":"dirt","x":32,"y":25},{"type":"dirt","x":33,"y":25},{"type":"dirt","x":31,"y":26},{"type":"dirt","x":32,"y":26},{"type":"dirt","x":33,"y":26},{"type":"dirt","x":31,"y":27},{"type":"dirt","x":32,"y":27},{"type":"dirt","x":33,"y":27},{"type":"dirt","x":31,"y":28},{"type":"dirt","x":32,"y":28},{"type":"dirt","x":33,"y":28},{"type":"dirt","x":31,"y":29},{"type":"dirt","x":32,"y":29},{"type":"dirt","x":33,"y":29},{"type":"dirt","x":31,"y":30},{"type":"dirt","x":32,"y":30},{"type":"dirt","x":33,"y":30},{"type":"dirt","x":31,"y":31},{"type":"dirt","x":32,"y":31},{"type":"dirt","x":33,"y":31},{"type":"dirt","x":19,"y":32},{"type":"dirt","x":20,"y":32},{"type":"dirt","x":19,"y":33},{"type":"dirt","x":20,"y":33},{"type":"dirt","x":19,"y":34},{"type":"dirt","x":20,"y":34},{"type":"dirt","x":19,"y":35},{"type":"dirt","x":20,"y":35},{"type":"dirt","x":19,"y":36},{"type":"dirt","x":20,"y":36},{"type":"dirt","x":19,"y":37},{"type":"dirt","x":20,"y":37},{"type":"dirt","x":19,"y":38},{"type":"dirt","x":20,"y":38},{"type":"dirt","x":19,"y":39},{"type":"dirt","x":20,"y":39},{"type":"dirt","x":31,"y":32},{"type":"dirt","x":32,"y":32},{"type":"dirt","x":33,"y":32},{"type":"dirt","x":31,"y":33},{"type":"dirt","x":32,"y":33},{"type":"dirt","x":33,"y":33},{"type":"dirt","x":31,"y":34},{"type":"dirt","x":32,"y":34},{"type":"dirt","x":33,"y":34},{"type":"dirt","x":31,"y":35},{"type":"dirt","x":32,"y":35},{"type":"dirt","x":33,"y":35},{"type":"dirt","x":31,"y":36},{"type":"dirt","x":32,"y":36},{"type":"dirt","x":33,"y":36},{"type":"dirt","x":31,"y":37},{"type":"dirt","x":32,"y":37},{"type":"dirt","x":33,"y":37},{"type":"dirt","x":31,"y":38},{"type":"dirt","x":32,"y":38},{"type":"dirt","x":33,"y":38},{"type":"stone","x":20,"y":24},{"type":"stone","x":20,"y":25},{"type":"stone","x":20,"y":26},{"type":"stone","x":20,"y":27},{"type":"stone","x":20,"y":28},{"type":"stone","x":20,"y":29},{"type":"stone","x":20,"y":30},{"type":"stone","x":20,"y":31},{"type":"rock","x":19,"y":24},{"type":"rock","x":19,"y":25},{"type":"rock","x":19,"y":26},{"type":"rock","x":19,"y":27},{"type":"rock","x":19,"y":28},{"type":"rock","x":31,"y":24},{"type":"rock","x":31,"y":25},{"type":"rock","x":31,"y":26},{"type":"rock","x":31,"y":27},{"type":"rock","x":31,"y":28},{"type":"rock","x":31,"y":29},{"type":"rock","x":31,"y":30},{"type":"rock","x":32,"y":23},{"type":"rock","x":33,"y":23},{"type":"rock","x":32,"y":24},{"type":"rock","x":33,"y":24},{"type":"rock","x":32,"y":25},{"type":"rock","x":33,"y":25},{"type":"stone","x":32,"y":26},{"type":"stone","x":33,"y":26},{"type":"stone","x":32,"y":27},{"type":"stone","x":33,"y":27},{"type":"stone","x":32,"y":28},{"type":"stone","x":33,"y":28},{"type":"stone","x":32,"y":29},{"type":"stone","x":33,"y":29},{"type":"stone","x":32,"y":30},{"type":"stone","x":33,"y":30},{"type":"stone","x":31,"y":31},{"type":"stone","x":32,"y":31},{"type":"stone","x":20,"y":32},{"type":"stone","x":20,"y":33},{"type":"stone","x":20,"y":34},{"type":"stone","x":20,"y":35},{"type":"stone","x":20,"y":36},{"type":"stone","x":20,"y":37},{"type":"stone","x":19,"y":35},{"type":"stone","x":19,"y":36},{"type":"rock","x":19,"y":32},{"type":"rock","x":19,"y":33},{"type":"rock","x":19,"y":34},{"type":"rock","x":19,"y":36},{"type":"rock","x":19,"y":37},{"type":"stone","x":19,"y":38},{"type":"stone","x":20,"y":38},{"type":"stone","x":19,"y":39},{"type":"stone","x":20,"y":39},{"type":"rock","x":31,"y":32},{"type":"rock","x":31,"y":33},{"type":"rock","x":31,"y":34},{"type":"rock","x":31,"y":35},{"type":"rock","x":31,"y":36},{"type":"rock","x":31,"y":37},{"type":"stone","x":32,"y":33},{"type":"stone","x":33,"y":33},{"type":"stone","x":32,"y":34},{"type":"stone","x":33,"y":34},{"type":"stone","x":32,"y":35},{"type":"stone","x":33,"y":35},{"type":"stone","x":32,"y":36},{"type":"stone","x":33,"y":36},{"type":"stone","x":32,"y":37},{"type":"stone","x":33,"y":37},{"type":"stone","x":31,"y":38},{"type":"stone","x":32,"y":38},{"type":"stone","x":31,"y":39},{"type":"stone","x":32,"y":39},{"type":"rock","x":33,"y":38},{"type":"rock","x":33,"y":39},{"type":"stone","x":21,"y":39},{"type":"stone","x":22,"y":39},{"type":"stone","x":23,"y":39},{"type":"stone","x":24,"y":39},{"type":"stone","x":25,"y":39},{"type":"stone","x":26,"y":39},{"type":"stone","x":27,"y":39},{"type":"stone","x":28,"y":39},{"type":"stone","x":29,"y":39},{"type":"stone","x":30,"y":39},{"type":"stone","x":21,"y":38},{"type":"stone","x":30,"y":38},{"type":"crystal","x":21,"y":37},{"type":"crystal","x":27,"y":38},{"type":"crystal","x":30,"y":37},{"type":"moss","x":51,"y":21},{"type":"moss","x":52,"y":21},{"type":"moss","x":53,"y":21},{"type":"moss","x":54,"y":21},{"type":"moss","x":55,"y":21},{"type":"moss","x":56,"y":21},{"type":"moss","x":57,"y":21},{"type":"moss","x":58,"y":21},{"type":"moss","x":58,"y":20},{"type":"moss","x":59,"y":20},{"type":"moss","x":60,"y":20},{"type":"moss","x":61,"y":20},{"type":"moss","x":59,"y":21},{"type":"moss","x":60,"y":21},{"type":"moss","x":61,"y":21},{"type":"moss","x":62,"y":21},{"type":"moss","x":68,"y":20},{"type":"moss","x":69,"y":20},{"type":"moss","x":70,"y":20},{"type":"moss","x":71,"y":20},{"type":"moss","x":72,"y":20},{"type":"moss","x":73,"y":20},{"type":"moss","x":74,"y":20},{"type":"moss","x":75,"y":20},{"type":"moss","x":76,"y":20},{"type":"moss","x":77,"y":20},{"type":"moss","x":78,"y":20},{"type":"moss","x":79,"y":20},{"type":"moss","x":80,"y":20},{"type":"moss","x":68,"y":21},{"type":"moss","x":69,"y":21},{"type":"moss","x":70,"y":21},{"type":"moss","x":71,"y":21},{"type":"moss","x":72,"y":21},{"type":"moss","x":73,"y":21},{"type":"moss","x":74,"y":21},{"type":"moss","x":75,"y":21},{"type":"moss","x":76,"y":21},{"type":"moss","x":77,"y":21},{"type":"moss","x":78,"y":21},{"type":"moss","x":79,"y":21},{"type":"moss","x":80,"y":21},{"type":"moss","x":72,"y":19},{"type":"moss","x":73,"y":19},{"type":"moss","x":74,"y":19},{"type":"moss","x":75,"y":19},{"type":"moss","x":76,"y":19},{"type":"moss","x":77,"y":19},{"type":"moss","x":78,"y":19},{"type":"moss","x":79,"y":19},{"type":"dirt","x":78,"y":21},{"type":"dirt","x":79,"y":21},{"type":"dirt","x":80,"y":21}],
     "width": 3200,
     "top_bound": 0,
     "camera_top": 0,
-    "camera_bottom": 630,
-    "fall_limit": 1400,
-    "spawn": (0, 661),
-    "platforms": [
-        (352,608,192,32),(0,704,928,32),(1120,704,224,32),
-        (0,736,96,32),(896,736,32,32),(1120,736,32,32),
-        (0,768,96,32),(896,768,32,32),(1120,768,32,32),(1920,768,224,32),
-        (0,800,96,32),(1120,800,32,32),(0,832,96,32),(1120,832,32,32),
-        (1824,832,64,32),(0,864,96,32),(1120,864,32,32),
-        (0,896,96,32),(1120,896,32,32),(1760,896,64,32),
-        (0,928,96,32),(1120,928,32,32),(0,960,96,32),(1120,960,32,32),
-        (1664,960,64,32),(0,992,96,32),(1120,992,32,32),
-        (0,1024,96,32),(1120,1024,32,32),(1568,1024,64,32),
-        (0,1056,96,32),(192,1056,960,32),(0,1088,96,32),
-        (192,1088,32,32),(1472,1088,64,32),(0,1120,96,32),
-        (0,1152,96,32),(1344,1152,64,32),(0,1184,96,32),
-        (0,1216,1248,32),(0,1248,96,32),
-        (608,544,32,32),(288,640,32,32)
-    ],
+    "camera_bottom": 650,
+    "fall_limit": 1500,
+    "spawn": (0, 597),
+    "platforms": [],
     "moving_platforms": [], "pit_floors": [], "breakaway_platforms": [],
     "launch_pads": [], "lasers": [],
-    "coins": [(176,688)],
-    "drones": [(1072,1200,1008,1136)],
-    "seekers": [], "spiders": [], "turrets": [],
-    "saws": [(720,1104,16),(560,1200,16)],
-    "spikes": [
-        (288,680,32),(320,680,32),(352,680,32),(384,680,32),
-        (416,680,32),(448,680,32),(480,680,32),(512,680,32),
-        (544,680,32),(576,680,32),(608,680,32),(640,680,32),
-        (672,680,32),(704,680,32)
-    ],
-    "checkpoints": [(48,704)],
+    "coins": [], "drones": [], "seekers": [], "spiders": [], "turrets": [],
+    "saws": [], "spikes": [], "checkpoints": [],
     "secrets": [],
-    "exit": (2112,736)
+    "exit": (2560, 558)
 })
 
 class Level:
@@ -1696,6 +1672,36 @@ class Level:
     def load(self, index: int) -> None:
         self.index = index
         data = LEVELS[index]
+        self.editor_decor = []
+        self.editor_materials = {}
+        if data.get("editor_objects"):
+            solid_types = {"ground", "platform", "grass", "dirt", "stone", "rock", "moss", "sand", "ice", "wood"}
+            tile_platforms = []
+            seen_tiles = set()
+            for obj in data["editor_objects"]:
+                kind, tx, ty = obj["type"], int(obj["x"]), int(obj["y"])
+                if kind in solid_types:
+                    if (tx, ty) not in seen_tiles:
+                        tile_platforms.append((tx * 32, ty * 32, 32, 32))
+                        self.editor_materials[(tx, ty)] = kind
+                        seen_tiles.add((tx, ty))
+                elif kind in {"tree", "bush", "flower", "mushroom", "roots", "crystal", "pebble"}:
+                    self.editor_decor.append((kind, tx * 32, ty * 32))
+                elif kind == "coin":
+                    data["coins"].append((tx * 32 + 16, ty * 32 + 16))
+                elif kind == "checkpoint":
+                    data["checkpoints"].append((tx * 32 + 16, ty * 32))
+                elif kind == "spawn":
+                    data["spawn"] = (tx * 32, ty * 32 - 43)
+                elif kind == "exit":
+                    data["exit"] = (tx * 32, ty * 32 - 82)
+                elif kind == "spike":
+                    data["spikes"].append((tx * 32, ty * 32, 32))
+                elif kind == "saw":
+                    data["saws"].append((tx * 32 + 16, ty * 32 + 16, 16))
+                elif kind == "enemy":
+                    data["drones"].append((tx * 32, ty * 32 + 32, tx * 32 - 80, tx * 32 + 80))
+            data["platforms"] = tile_platforms
         self.name = data["name"]
         self.subtitle = data["subtitle"]
         self.width = data["width"]
@@ -6916,6 +6922,45 @@ class Game:
             pygame.draw.line(self.screen, (48, 88, 110), (0, 77), (WIDTH, 77), 1)
 
     def draw_background(self, theme, background_level_index: int | None = None) -> None:
+        if self.level_index == 10:
+            for sy in range(0, HEIGHT, 4):
+                t = sy / HEIGHT
+                col = (int(91 + 112*t), int(158 + 76*t), int(211 - 27*t))
+                pygame.draw.rect(self.screen, col, (0, sy, WIDTH, 4))
+            sun_x, sun_y = 835, 118
+            pygame.draw.circle(self.screen, (255, 231, 160), (sun_x, sun_y), 54)
+            pygame.draw.circle(self.screen, (255, 244, 202), (sun_x - 13, sun_y - 13), 37)
+            # Soft clouds drift independently of the level camera.
+            for i in range(4):
+                cx = int((i * 330 - self.camera_x * 0.08 + self.time * (7 + i)) % (WIDTH + 180)) - 90
+                cy = 95 + (i % 2) * 70
+                pygame.draw.ellipse(self.screen, (226, 239, 239), (cx, cy, 92, 24))
+                pygame.draw.ellipse(self.screen, (236, 245, 240), (cx + 18, cy - 12, 42, 34))
+            # Distant hills and layered forest silhouettes.
+            pygame.draw.polygon(self.screen, (111, 166, 139), [(0, 360),(145,235),(300,350),(470,220),(690,360),(850,250),(1080,370),(1080,620),(0,620)])
+            for layer, base, color, parallax, step in [
+                (0, 405, (61, 125, 91), 0.16, 145),
+                (1, 455, (39, 101, 73), 0.28, 118),
+                (2, 520, (25, 78, 57), 0.42, 96)
+            ]:
+                for wx in range(-step, 4200, step):
+                    sx = int(wx - self.camera_x * parallax) % (WIDTH + step) - step // 2
+                    h = 70 + ((wx // step * 37 + layer * 19) % 65)
+                    trunk_w = 12 + layer * 3
+                    pygame.draw.rect(self.screen, (73, 78, 53) if layer == 0 else color,
+                                     (sx, base - h//3, trunk_w, h//2))
+                    pygame.draw.circle(self.screen, color, (sx + trunk_w//2, base - h//2), h//2)
+                    pygame.draw.circle(self.screen, color, (sx - 15, base - h//3), h//3)
+                    pygame.draw.circle(self.screen, color, (sx + 22, base - h//3), h//3)
+            # Small bird silhouettes cross the open sky at different intervals.
+            for i in range(5):
+                bx = int((i * 247 + self.time * (34 + i * 5)) % (WIDTH + 120)) - 60
+                by = 115 + (i * 43) % 125 + int(math.sin(self.time * 1.7 + i) * 7)
+                wing = int(5 + math.sin(self.time * 5 + i) * 3)
+                pygame.draw.arc(self.screen, (43, 69, 72), (bx - 10, by - wing, 12, 12), 0.1, 2.8, 2)
+                pygame.draw.arc(self.screen, (43, 69, 72), (bx, by - wing, 12, 12), 0.3, 3.0, 2)
+            pygame.draw.rect(self.screen, (17, 61, 46), (0, 575, WIDTH, 45))
+            return
         self.screen.blit(self.gradient, (0, 0))
         # Reuse static atmosphere surfaces: allocating two full-screen alpha
         # surfaces for every frame was a significant source of frame drops.
@@ -7227,9 +7272,69 @@ class Game:
         if detailed:
             self.draw_ambient_watcher(theme)
 
-        for platform in self.level.platforms:
-            draw_platform(self.screen, platform, self.camera_x, accent,
-                          self.level_index, self.graphics_mode, self.camera_y)
+        if self.level_index == 10 and self.level.editor_materials:
+            material_colors = {
+                "grass": ((91, 139, 66), (133, 181, 83)),
+                "dirt": ((105, 70, 43), (139, 96, 58)),
+                "stone": ((91, 101, 103), (133, 143, 140)),
+                "rock": ((61, 72, 76), (94, 106, 105)),
+                "moss": ((54, 105, 67), (92, 145, 78)),
+                "sand": ((183, 157, 97), (218, 192, 128)),
+                "ice": ((106, 167, 190), (177, 220, 226)),
+                "wood": ((105, 73, 45), (151, 105, 63)),
+                "ground": ((93, 88, 72), (133, 125, 99)),
+                "platform": ((87, 107, 91), (131, 151, 116)),
+            }
+            for platform in self.level.platforms:
+                tx, ty = int(platform.x // 32), int(platform.y // 32)
+                kind = self.level.editor_materials.get((tx, ty), "dirt")
+                base, edge = material_colors.get(kind, material_colors["dirt"])
+                px, py = int(platform.x - self.camera_x), int(platform.y - self.camera_y)
+                if -32 < px < WIDTH and -32 < py < HEIGHT:
+                    pygame.draw.rect(self.screen, base, (px, py, 32, 32))
+                    pygame.draw.rect(self.screen, (39, 48, 39), (px, py, 32, 32), 1)
+                    if kind == "grass":
+                        pygame.draw.rect(self.screen, edge, (px, py, 32, 7))
+                        pygame.draw.line(self.screen, (174, 202, 111), (px + 3, py + 2), (px + 12, py + 2), 1)
+                    elif kind == "moss":
+                        pygame.draw.rect(self.screen, edge, (px, py, 32, 5))
+                        pygame.draw.circle(self.screen, (115, 163, 91), (px + 9, py + 9), 3)
+                    else:
+                        pygame.draw.line(self.screen, edge, (px + 4, py + 8), (px + 13, py + 5), 1)
+                        pygame.draw.line(self.screen, (49, 54, 48), (px + 7, py + 20), (px + 18, py + 17), 1)
+        else:
+            for platform in self.level.platforms:
+                draw_platform(self.screen, platform, self.camera_x, accent,
+                              self.level_index, self.graphics_mode, self.camera_y)
+        if self.level_index == 10:
+            for kind, wx, wy in self.level.editor_decor:
+                sx, sy = int(wx - self.camera_x), int(wy - self.camera_y)
+                if sx < -80 or sx > WIDTH + 80 or sy < -100 or sy > HEIGHT + 40:
+                    continue
+                if kind == "tree":
+                    pygame.draw.rect(self.screen, (91, 61, 39), (sx + 13, sy + 7, 7, 28))
+                    pygame.draw.circle(self.screen, (35, 101, 58), (sx + 16, sy - 5), 22)
+                    pygame.draw.circle(self.screen, (55, 132, 70), (sx + 5, sy + 2), 15)
+                    pygame.draw.circle(self.screen, (71, 151, 77), (sx + 28, sy + 1), 14)
+                elif kind == "mushroom":
+                    pygame.draw.rect(self.screen, (225, 211, 177), (sx + 13, sy + 17, 6, 12))
+                    pygame.draw.ellipse(self.screen, (190, 74, 65), (sx + 5, sy + 8, 22, 14))
+                    pygame.draw.circle(self.screen, (250, 231, 196), (sx + 12, sy + 13), 2)
+                elif kind == "flower":
+                    pygame.draw.line(self.screen, (58, 119, 62), (sx + 16, sy + 12), (sx + 16, sy + 31), 2)
+                    pygame.draw.circle(self.screen, (241, 195, 91), (sx + 16, sy + 9), 4)
+                    for dx, dy in ((-5,0),(5,0),(0,-5),(0,5)):
+                        pygame.draw.circle(self.screen, (239, 229, 199), (sx + 16 + dx, sy + 9 + dy), 3)
+                elif kind == "crystal":
+                    pygame.draw.polygon(self.screen, (98, 210, 216), [(sx+16,sy+3),(sx+25,sy+22),(sx+16,sy+29),(sx+8,sy+22)])
+                    pygame.draw.line(self.screen, (190, 247, 235), (sx+16,sy+5), (sx+16,sy+24), 2)
+                elif kind == "bush":
+                    pygame.draw.circle(self.screen, (48, 119, 63), (sx+12,sy+18), 13)
+                    pygame.draw.circle(self.screen, (65, 143, 72), (sx+25,sy+17), 12)
+                elif kind == "roots":
+                    pygame.draw.lines(self.screen, (94, 66, 43), False, [(sx+3,sy+4),(sx+12,sy+15),(sx+7,sy+30)], 4)
+                elif kind == "pebble":
+                    pygame.draw.ellipse(self.screen, (119, 126, 117), (sx+7,sy+18,18,10))
             if detailed and self.level_index == 8 and platform.h <= 24:
                 # Exposed relay catwalks: industrial grating with warning lights.
                 px = int(platform.x - self.camera_x)
