@@ -3026,8 +3026,9 @@ class Game:
         defaults["unlocked_levels"] = max(1, min(len(LEVELS), safe_int(defaults.get("unlocked_levels", 1), 1)))
         if defaults.get("boss_cleared"):
             defaults["unlocked_levels"] = max(defaults["unlocked_levels"], 6)
-        defaults["speed_level"] = max(0, min(3, safe_int(defaults.get("speed_level", 0))))
-        defaults["strength_level"] = max(0, min(2, safe_int(defaults.get("strength_level", 0))))
+        # Retire legacy permanent stat upgrades; all runners use baseline stats.
+        defaults["speed_level"] = 0
+        defaults["strength_level"] = 0
         defaults["boss_cleared"] = bool(defaults.get("boss_cleared", False))
         defaults["unlocked_flyer"] = bool(defaults.get("unlocked_flyer", False) or defaults["boss_cleared"])
         raw_coins = defaults.get("collected_coins", [])
@@ -4382,23 +4383,14 @@ class Game:
             self.mode = "level_select"
             self.level_select_selection = 0
         elif index == 3:
-            self.start_arena_mode()
-        elif index == 4:
             self.mode = "personnel"
             self.personnel_selection = 0
             self.personnel_open = True
-        elif index == 5:
+        elif index == 4:
             self.check_achievements()
             self.mode = "achievements"
             self.achievement_scroll = 0
-        elif index == 6:
-            self.mode = "rankings"
-            self.ranking_scroll = 0
-        elif index == 7:
-            self.start_autumn_hills()
-        elif index == 8:
-            self.running = False
-        elif index == 9:
+        elif index == 5:
             self.open_graphics_settings("menu")
 
     def open_level_editor(self) -> None:
@@ -4424,12 +4416,10 @@ class Game:
                   CYAN, (WIDTH // 2, 125), center=True, shadow=False)
         choices = [
             ("CHARACTER ROSTER", "Choose one of the four playable runners."),
-            ("SKILL TREE", "Permanent campaign-wide passive upgrades."),
-            ("FIELD TRAINING", "Upgrade run speed and stomp strength."),
             ("BACK TO MENU", "Return to the main console."),
         ]
         for i, (title, desc) in enumerate(choices):
-            rect = pygame.Rect(235, 165 + i * 91, 630, 72)
+            rect = pygame.Rect(235, 220 + i * 112, 630, 82)
             selected = i == self.personnel_selection
             pygame.draw.rect(self.screen, (15, 38, 57) if selected else (8, 19, 35), rect, border_radius=10)
             pygame.draw.rect(self.screen, CYAN if selected else (52, 76, 98), rect, 2 if selected else 1, border_radius=10)
@@ -4597,12 +4587,6 @@ class Game:
                         self.character_select_selection = self.character_index
                         self.personnel_open = True
                         self.mode = "character_select"
-                    elif self.personnel_selection == 1:
-                        self.skill_selection = 0
-                        self.mode = "skills"
-                    elif self.personnel_selection == 2:
-                        self.store_selection = 0
-                        self.mode = "store"
                     else:
                         self.personnel_open = False
                         self.mode = "menu"
@@ -4840,10 +4824,14 @@ class Game:
                 if pygame.Rect(870, 70, 205, 38).collidepoint(mouse_pos):
                     self.open_level_editor()
                     return
-                menu_rects = [pygame.Rect(95 + (i % 2) * 460, 260 + (i // 2) * 50, 450, 42)
-                              for i in range(8)]
-                menu_rects.append(pygame.Rect(325, 462, 450, 40))
-                menu_rects.append(pygame.Rect(325, 506, 450, 40))
+                menu_rects = [
+                    pygame.Rect(95, 260, 450, 42),
+                    pygame.Rect(555, 260, 450, 42),
+                    pygame.Rect(95, 310, 450, 42),
+                    pygame.Rect(555, 310, 450, 42),
+                    pygame.Rect(325, 360, 450, 42),
+                    pygame.Rect(325, 420, 450, 42),
+                ]
                 for menu_i, rect in enumerate(menu_rects):
                     if rect.collidepoint(mouse_pos):
                         self.open_menu_item(menu_i)
@@ -4936,20 +4924,14 @@ class Game:
                     self.safehouse_dialog_action()
 
             elif self.mode == "personnel":
-                for i in range(4):
-                    rect = pygame.Rect(235, 165 + i * 91, 630, 72)
+                for i in range(2):
+                    rect = pygame.Rect(235, 220 + i * 112, 630, 82)
                     if rect.collidepoint(mouse_pos):
                         self.personnel_selection = i
                         if i == 0:
                             self.character_select_selection = self.character_index
                             self.personnel_open = True
                             self.mode = "character_select"
-                        elif i == 1:
-                            self.skill_selection = 0
-                            self.mode = "skills"
-                        elif i == 2:
-                            self.store_selection = 0
-                            self.mode = "store"
                         else:
                             self.personnel_open = False
                             self.mode = "menu"
@@ -5488,7 +5470,7 @@ class Game:
                     self.player.vy = -180
                     self.make_burst(enemy.x, enemy.y, enemy_color, 8)
             elif self.player.vy > 80 and self.player.y + self.player.h - 10 < enemy.y + 7:
-                stomp_damage = 1 + self.save_data["strength_level"]
+                stomp_damage = 1
                 if "shock_stomp" in self.save_data.get("character_mods", {}).get(self.player.character_id, []):
                     stomp_damage += 1
                 enemy.hp = max(0, enemy.hp - stomp_damage)
@@ -7843,16 +7825,16 @@ class Game:
                   MUTED, (WIDTH // 2, 188), center=True, shadow=False)
         draw_text(self.screen, self.font_m, f"COINS  {self.total_coins:04d}",
                   YELLOW, (WIDTH // 2, 230), center=True, shadow=False)
-        buttons = ["START GAME", "SAFEHOUSE", "LEVEL SELECT", "SALVAGE ARENA",
-                   "PERSONNEL", "ACHIEVEMENTS", "RANKINGS", "THE MESSENGER"]
+        buttons = ["START GAME", "SAFEHOUSE", "LEVEL SELECT", "PERSONNEL", "ACHIEVEMENTS"]
         for i, label in enumerate(buttons):
-            col, row = i % 2, i // 2
-            rect = pygame.Rect(95 + col * 460, 260 + row * 50, 450, 42)
+            if i == 4:
+                rect = pygame.Rect(325, 360, 450, 42)
+            else:
+                col, row = i % 2, i // 2
+                rect = pygame.Rect(95 + col * 460, 260 + row * 50, 450, 42)
             self.draw_button_at(localize(label), rect, self.menu_selection == i)
-        self.draw_button_at(localize("EXIT GAME"), pygame.Rect(325, 462, 450, 40),
-                            self.menu_selection == 8)
-        self.draw_button_at(localize("GRAPHICS SETTINGS"), pygame.Rect(325, 506, 450, 40),
-                            self.menu_selection == 9)
+        self.draw_button_at(localize("GRAPHICS SETTINGS"), pygame.Rect(325, 420, 450, 42),
+                            self.menu_selection == 5)
         selected_cfg = CHARACTERS[self.character_id]
         draw_text(self.screen, self.font_xs,
                   f"CURRENT RUNNER: {selected_cfg['name']}  //  {selected_cfg['ability']}",
