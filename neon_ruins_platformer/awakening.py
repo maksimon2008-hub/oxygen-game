@@ -181,22 +181,43 @@ class AwakeningScene:
             return
         if self.stage == "explore":
             objective = localize("FIND THE EMERGENCY GENERATOR")
-            hint = (("X  //  TURN GENERATOR ON" if self.controller_connected() else "ENTER  //  TURN GENERATOR ON")
-                    if self.is_near_generator(player_x) else "")
+            hint = ""
         elif self.stage == "powering":
             objective = localize("RESTORING POWER")
             hint = ""
         else:
             objective = localize("AWAKENING COMPLETE")
-            hint = (("X  //  TURN GENERATOR OFF" if self.controller_connected() else "ENTER  //  TURN GENERATOR OFF")
-                    if self.is_near_generator(player_x) else localize("REACH THE OPEN AIRLOCK"))
+            hint = "" if self.is_near_generator(player_x) else localize("REACH THE OPEN AIRLOCK")
         self._draw_panel(screen, pygame.Rect(22, 52, 470, 53), (5, 15, 20, 210), (55, 96, 93, 185))
         screen.blit(font_s.render(objective, True, (191, 226, 205)), (36, 61))
-        if hint:
+        if self.stage in ("explore", "powered") and self.is_near_generator(player_x):
+            self._draw_interaction_hint(screen, font_xs)
+        elif hint:
             hint_surface = font_xs.render(hint, True, (120, 213, 203))
             screen.blit(hint_surface, (36, 84))
         if self.dialog_timer > 0:
             self._draw_vanta_dialog(screen, font_xs, font_s)
+
+    def _draw_interaction_hint(self, screen: pygame.Surface,
+                               font_xs: pygame.font.Font) -> None:
+        if self.controller_connected():
+            key_rect = pygame.Rect(36, 80, 27, 24)
+            pygame.draw.rect(screen, (20, 42, 43), key_rect, border_radius=6)
+            pygame.draw.rect(screen, (113, 207, 177), key_rect, 2, border_radius=6)
+            label = font_xs.render("X", True, (202, 255, 226))
+            screen.blit(label, label.get_rect(center=key_rect.center))
+            action = "TURN GENERATOR ON" if not self.generator_active else "TURN GENERATOR OFF"
+            text = font_xs.render(action, True, (120, 213, 203))
+            screen.blit(text, (72, 85))
+        else:
+            key_rect = pygame.Rect(36, 80, 62, 24)
+            pygame.draw.rect(screen, (25, 34, 36), key_rect, border_radius=4)
+            pygame.draw.rect(screen, (113, 153, 145), key_rect, 1, border_radius=4)
+            label = font_xs.render("ENTER", True, (207, 226, 218))
+            screen.blit(label, label.get_rect(center=key_rect.center))
+            action = "TURN GENERATOR ON" if not self.generator_active else "TURN GENERATOR OFF"
+            text = font_xs.render(action, True, (120, 213, 203))
+            screen.blit(text, (105, 85))
 
     @staticmethod
     def controller_connected() -> bool:
