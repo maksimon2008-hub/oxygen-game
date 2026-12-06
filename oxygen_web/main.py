@@ -4401,6 +4401,19 @@ class Game:
         elif index == 9:
             self.open_graphics_settings("menu")
 
+    def open_level_editor(self) -> None:
+        editor_url = "https://maksimon2008-hub.github.io/oxygen-game/editor/"
+        if self.browser_window is not None:
+            try:
+                self.browser_window.open(editor_url, "_blank")
+                return
+            except Exception:
+                pass
+        try:
+            import webbrowser
+            webbrowser.open_new_tab(editor_url)
+        except Exception:
+            pass
     def start_autumn_hills(self) -> None:
         self.autumn_hills_scene = AutumnHillsScene((WIDTH, HEIGHT))
         self.mode = "autumn_hills"
@@ -4823,6 +4836,9 @@ class Game:
             elif self.mode == "menu":
                 if pygame.Rect(870, 23, 205, 38).collidepoint(mouse_pos):
                     self.toggle_language()
+                    return
+                if pygame.Rect(870, 70, 205, 38).collidepoint(mouse_pos):
+                    self.open_level_editor()
                     return
                 menu_rects = [pygame.Rect(95 + (i % 2) * 460, 260 + (i // 2) * 50, 450, 42)
                               for i in range(8)]
@@ -7816,6 +7832,8 @@ class Game:
         pygame.draw.rect(self.screen, CYAN if self.language == "ru" else (52, 76, 98), language_rect, 1, border_radius=7)
         language_label = "ЯЗЫК: РУССКИЙ" if self.language == "ru" else "LANGUAGE: ENGLISH"
         draw_text(self.screen, self.font_xs, language_label, CYAN, language_rect.center, center=True, shadow=False)
+        editor_rect = pygame.Rect(870, 70, 205, 38)
+        self.draw_button_at("РЕДАКТОР УРОВНЕЙ" if self.language == "ru" else "LEVEL EDITOR", editor_rect, False)
         title = self.font_title.render("OXYGEN", True, WHITE)
         rect = title.get_rect(center=(WIDTH // 2, 125))
         echo = self.font_title.render("OXYGEN", True, PINK)
