@@ -1675,6 +1675,11 @@ class Level:
         self.editor_decor = []
         self.editor_materials = {}
         if data.get("editor_objects"):
+            data["coins"] = []
+            data["drones"] = []
+            data["spikes"] = []
+            data["saws"] = []
+            data["checkpoints"] = []
             solid_types = {"ground", "platform", "grass", "dirt", "stone", "rock", "moss", "sand", "ice", "wood"}
             tile_platforms = []
             seen_tiles = set()
@@ -7219,7 +7224,9 @@ class Game:
         # The previous first-five backgrounds are the Performance scenes.
         # Detail mode gets five completely new visual compositions instead.
         detailed = self.graphics_mode == "detail"
-        if detailed and self.level_index >= 5:
+        if self.level_index == 10:
+            self.draw_background(theme)
+        elif detailed and self.level_index >= 5:
             self.draw_background(theme)
         elif not detailed and self.level_index >= 5:
             self.draw_performance_background(theme)
