@@ -50,19 +50,20 @@ class AutumnHillsSourceTests(unittest.TestCase):
         ):
             self.assertIn(token, source)
 
-    def test_both_oxygen_menus_launch_and_route_the_standalone_mode(self):
+    def test_retired_modes_are_not_in_either_oxygen_menu(self):
         for path in (WEB / "main.py", DESKTOP / "main.py"):
             source = path.read_text(encoding="utf-8")
             tree = ast.parse(source, filename=str(path))
-            self.assertIn("from autumn_hills import AutumnHillsScene", source)
-            self.assertIn('"THE MESSENGER"', source)
-            self.assertIn('self.mode = "autumn_hills"', source)
-            self.assertIn('if self.mode == "autumn_hills":', source)
-            # There must be exactly one Game class that owns this entry point.
             game = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Game")
-            methods = {n.name for n in game.body if isinstance(n, ast.FunctionDef)}
-            self.assertIn("start_autumn_hills", methods)
-            self.assertIn("open_menu_item", methods)
+            methods = {n.name: n for n in game.body if isinstance(n, ast.FunctionDef)}
+            menu_source = ast.get_source_segment(source, methods["draw_menu"])
+            dispatch_source = ast.get_source_segment(source, methods["open_menu_item"])
+            for retired_label in ('"SALVAGE ARENA"', '"THE MESSENGER"',
+                                  '"RANKINGS"', '"EXIT GAME"'):
+                self.assertNotIn(retired_label, menu_source)
+                self.assertNotIn(retired_label, dispatch_source)
+            self.assertIn('"PERSONNEL"', menu_source)
+            self.assertIn('"ACHIEVEMENTS"', menu_source)
 
     def test_web_archive_workflow_copies_the_new_module(self):
         workflow = (ROOT / ".github" / "workflows" / "build-web.yml").read_text(encoding="utf-8")
