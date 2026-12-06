@@ -2868,6 +2868,7 @@ class Game:
         self.autumn_hills_scene: AutumnHillsScene | None = None
         self.awakening_scene: AwakeningScene | None = None
         self.awakening_door_solid: pygame.Rect | None = None
+        self.awakening_door_platform: Platform | None = None
         self.mobile_jump_was_down = False
         self.mobile_menu_requested = False
         self.level_index = 0
@@ -4028,11 +4029,18 @@ class Game:
         if not self.is_awakening_sector():
             return
         result = self.awakening_scene.update(dt, self.player)
-        self.camera_x = self.awakening_scene.camera_x
+        if self.awakening_scene.in_cinematic:
+            self.camera_x = self.awakening_scene.camera_x
         if result == "intro_finished":
             self.save_data["awakening_seen"] = True
             self.save_progress()
         elif result == "generator_online":
+            if self.awakening_door_platform is not None:
+                try:
+                    self.level.platforms.remove(self.awakening_door_platform)
+                except ValueError:
+                    pass
+                self.awakening_door_platform = None
             if self.awakening_door_solid is not None:
                 try:
                     self.level.solids.remove(self.awakening_door_solid)
@@ -4082,10 +4090,13 @@ class Game:
         character_id = "runner" if index == 0 else self.character_id
         self.player = Player(self.level.spawn, character_id)
         self.awakening_door_solid = None
+        self.awakening_door_platform = None
         if self.awakening_scene is not None:
             self.awakening_scene.begin_player(self.player, self.level.spawn)
-            self.awakening_door_solid = pygame.Rect(AwakeningScene.EXIT_X - 4, 225, 16,
+            self.awakening_door_platform = Platform(AwakeningScene.EXIT_X - 4, 225, 16,
                                                     AwakeningScene.FLOOR_Y - 225)
+            self.awakening_door_solid = self.awakening_door_platform.rect
+            self.level.platforms.append(self.awakening_door_platform)
             self.level.solids.append(self.awakening_door_solid)
         self.apply_player_skills()
         self.run_filter_hp_bonus = bool(self.save_data.get("filter_boost", False))
