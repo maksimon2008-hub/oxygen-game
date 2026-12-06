@@ -1825,6 +1825,10 @@ class Game:
             pass
         pygame.init()
         try:
+            pygame.joystick.init()
+        except pygame.error:
+            pass
+        try:
             if not pygame.mixer.get_init():
                 pygame.mixer.init(frequency=22050, size=-16, channels=1, buffer=512)
         except pygame.error:
@@ -2524,6 +2528,9 @@ class Game:
         elif result == "generator_started":
             self.notice = "POWER RESTORING"
             self.notice_timer = 2.5
+        elif result == "generator_stopped":
+            self.notice = "GENERATOR OFFLINE"
+            self.notice_timer = 2.0
 
     def update_awakening_scene(self, dt: float) -> None:
         if not self.is_awakening_sector():
@@ -3163,6 +3170,12 @@ class Game:
                 self.menu_selection = 0
             return
 
+        if event.type == pygame.JOYBUTTONDOWN and self.mode == "playing" and self.is_awakening_sector():
+            # Standard SDL/XInput face-button order: A=0, B=1, X=2, Y=3.
+            if event.button == 2:
+                self.handle_awakening_action()
+            return
+
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_F11 or (
                     event.key == pygame.K_RETURN and event.mod & pygame.KMOD_ALT):
@@ -3341,7 +3354,7 @@ class Game:
                 if self.is_awakening_sector():
                     if self.awakening_scene.in_cinematic:
                         self.handle_awakening_action()
-                    elif event.key in (pygame.K_e, pygame.K_RETURN):
+                    elif event.key == pygame.K_RETURN:
                         self.handle_awakening_action()
                     elif event.key == pygame.K_ESCAPE:
                         self.mode = "paused"
