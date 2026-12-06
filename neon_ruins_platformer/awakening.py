@@ -72,14 +72,16 @@ class AwakeningScene:
             player.x, player.y = float(spawn[0]), float(spawn[1])
             player.vx = player.vy = 0.0
             player.on_ground = True
-            self.camera_x = max(0.0, player.x - self.width * 0.38)
+            self.camera_x = max(0.0, min(player.x + player.w / 2 - self.width / 2,
+                                          self.WORLD_WIDTH - self.width))
 
     def handle_action(self, player_x: float) -> str | None:
         if self.stage == "intro":
             self.stage = "explore"
             self.timer = 0.0
             self.message_timer = 0.0
-            self.camera_x = max(0.0, player_x + 15 - self.width * 0.38)
+            self.camera_x = max(0.0, min(player_x + 15 - self.width / 2,
+                                          self.WORLD_WIDTH - self.width))
             return "intro_finished"
         if self.stage == "explore" and not self.generator_active and self.is_near_generator(player_x):
             self.stage = "powering"
@@ -125,7 +127,8 @@ class AwakeningScene:
                 player.x, player.y = 620.0, float(self.FLOOR_Y - player.h)
                 player.vx = player.vy = 0.0
                 player.on_ground = True
-                self.camera_x = max(0.0, player.x - self.width * 0.38)
+                self.camera_x = max(0.0, min(player.x + player.w / 2 - self.width / 2,
+                                              self.WORLD_WIDTH - self.width))
                 return "intro_finished"
             return None
         if self.stage == "powering":
