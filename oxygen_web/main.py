@@ -7266,7 +7266,7 @@ class Game:
             self.draw_boss_arena_environment(theme)
 
         # Signal glyphs are decorative and disabled in Performance mode.
-        if detailed and self.level_index >= 5 and self.level_index not in (6, 7, 8, 9):
+        if detailed and self.level_index >= 5 and self.level_index not in (6, 7, 8, 9, 10):
             for i in range(7):
                 wx = i * 560 + 180
                 x = int(wx - self.camera_x * 0.55)
@@ -7276,7 +7276,7 @@ class Game:
                     pygame.draw.line(self.screen, (26, 44, 70), (x - 31, y), (x + 31, y), 1)
                     pygame.draw.line(self.screen, (26, 44, 70), (x, y - 31), (x, y + 31), 1)
 
-        if detailed:
+        if detailed and self.level_index != 10:
             self.draw_ambient_watcher(theme)
 
         if self.level_index == 10 and self.level.editor_materials:
