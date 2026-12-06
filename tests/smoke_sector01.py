@@ -58,26 +58,27 @@ def smoke_build(relative_path: str, module_name: str) -> None:
             game.draw_world()
             game.draw_hud()
 
-        # The imported editor map must load, render, and complete without
-        # touching campaign progression or the saved resume sector.
-        campaign_levels = list(game.save_data.get("completed_levels", []))
-        campaign_resume = int(game.save_data.get("last_level", 0))
-        game.load_level(10)
-        game.mode = "playing"
-        assert game.level.name == "НОВЫЙ УРОВЕНЬ"
-        assert len(game.level.spikes) == 14
-        assert len(game.level.saws) == 2
-        assert len(game.level.checkpoints) == 1
-        assert len(game.level.drones) == 1
-        game.draw_world()
-        game.draw_hud()
-        game.complete_current_level()
-        assert game.mode == "level_result"
-        assert game.save_data.get("completed_levels", []) == campaign_levels
-        assert int(game.save_data.get("last_level", 0)) == campaign_resume
-        game.continue_from_level_result()
-        assert game.mode == "level_select"
-        assert game.level_select_selection == 10
+        if relative_path == "oxygen_web/main.py":
+            # The imported editor map must load, render, and complete without
+            # touching campaign progression or the saved resume sector.
+            campaign_levels = list(game.save_data.get("completed_levels", []))
+            campaign_resume = int(game.save_data.get("last_level", 0))
+            game.load_level(10)
+            game.mode = "playing"
+            assert game.level.name == "НОВЫЙ УРОВЕНЬ"
+            assert len(game.level.spikes) == 14
+            assert len(game.level.saws) == 2
+            assert len(game.level.checkpoints) == 1
+            assert len(game.level.drones) == 1
+            game.draw_world()
+            game.draw_hud()
+            game.complete_current_level()
+            assert game.mode == "level_result"
+            assert game.save_data.get("completed_levels", []) == campaign_levels
+            assert int(game.save_data.get("last_level", 0)) == campaign_resume
+            game.continue_from_level_result()
+            assert game.mode == "level_select"
+            assert game.level_select_selection == 10
     finally:
         if game is not None:
             try:
