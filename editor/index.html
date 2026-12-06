@@ -72,8 +72,23 @@
 <button class="tool" data-tool="pan"><span class="swatch">✋</span>Камера</button>
 </div></section>
 <section class="group"><div class="heading">БЛОКИ</div><div class="tools" id="palette">
-<button class="tool active" data-type="ground"><span class="swatch" style="background:#536a72"></span>Земля</button>
+<button class="tool active" data-type="ground"><span class="swatch" style="background:#536a72"></span>Базовый блок</button>
+<button class="tool" data-type="grass"><span class="swatch" style="background:#548d45"></span>Трава</button>
+<button class="tool" data-type="dirt"><span class="swatch" style="background:#895b38"></span>Земля</button>
+<button class="tool" data-type="stone"><span class="swatch" style="background:#78828a"></span>Камень</button>
+<button class="tool" data-type="rock"><span class="swatch" style="background:#4b535b"></span>Скала</button>
+<button class="tool" data-type="moss"><span class="swatch" style="background:#47734b"></span>Мох</button>
+<button class="tool" data-type="sand"><span class="swatch" style="background:#c5a66b"></span>Песок</button>
+<button class="tool" data-type="ice"><span class="swatch" style="background:#8bd8e8"></span>Лёд</button>
+<button class="tool" data-type="wood"><span class="swatch" style="background:#9a693e"></span>Древесина</button>
 <button class="tool" data-type="platform"><span class="swatch" style="background:#a5ff63"></span>Платформа</button>
+<button class="tool" data-type="bush"><span class="swatch" style="background:#397c45">♣</span>Куст</button>
+<button class="tool" data-type="flower"><span class="swatch" style="background:#ed91c9">✿</span>Цветок</button>
+<button class="tool" data-type="mushroom"><span class="swatch" style="background:#e56b61">●</span>Гриб</button>
+<button class="tool" data-type="roots"><span class="swatch" style="background:#806044">⌁</span>Корни</button>
+<button class="tool" data-type="crystal"><span class="swatch" style="background:#75e5e8">◆</span>Кристалл</button>
+<button class="tool" data-type="tree"><span class="swatch" style="background:#356c43">♠</span>Дерево</button>
+<button class="tool" data-type="pebble"><span class="swatch" style="background:#7d8587">●</span>Валун</button>
 <button class="tool" data-type="spike"><span class="swatch" style="background:#ff6577">▲</span>Шипы</button>
 <button class="tool" data-type="saw"><span class="swatch" style="background:#dce9e7;color:#15232b">✹</span>Пила</button>
 <button class="tool" data-type="enemy"><span class="swatch" style="background:#ff9b55;color:#15232b">E</span>Враг</button>
@@ -115,9 +130,10 @@
 (()=>{
 'use strict';
 const CELL=32,canvas=document.getElementById('map'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
-const COLORS={ground:'#536a72',platform:'#a5ff63',spike:'#ff6577',saw:'#dce9e7',enemy:'#ff9b55',coin:'#ffd45e',checkpoint:'#62d9e8',spawn:'#a5ff63',exit:'#c59aff'};
-const LAYER={ground:'terrain',platform:'terrain',spike:'hazards',saw:'hazards',enemy:'entities',coin:'entities',checkpoint:'markers',spawn:'markers',exit:'markers'};
-const LABEL={ground:'Земля',platform:'Платформа',spike:'Шипы',saw:'Пила',enemy:'Враг',coin:'Монета',checkpoint:'Чекпоинт',spawn:'Старт',exit:'Выход'};
+const COLORS={ground:'#536a72',grass:'#548d45',dirt:'#895b38',stone:'#78828a',rock:'#4b535b',moss:'#47734b',sand:'#c5a66b',ice:'#8bd8e8',wood:'#9a693e',platform:'#a5ff63',bush:'#397c45',flower:'#ed91c9',mushroom:'#e56b61',roots:'#806044',crystal:'#75e5e8',tree:'#356c43',pebble:'#7d8587',spike:'#ff6577',saw:'#dce9e7',enemy:'#ff9b55',coin:'#ffd45e',checkpoint:'#62d9e8',spawn:'#a5ff63',exit:'#c59aff'};
+const SOLID_TYPES=new Set(['ground','grass','dirt','stone','rock','moss','sand','ice','wood','platform']);
+const LAYER={ground:'terrain',grass:'terrain',dirt:'terrain',stone:'terrain',rock:'terrain',moss:'terrain',sand:'terrain',ice:'terrain',wood:'terrain',platform:'terrain',bush:'entities',flower:'entities',mushroom:'entities',roots:'entities',crystal:'entities',tree:'entities',pebble:'entities',spike:'hazards',saw:'hazards',enemy:'entities',coin:'entities',checkpoint:'markers',spawn:'markers',exit:'markers'};
+const LABEL={ground:'Базовый блок',grass:'Трава',dirt:'Земля',stone:'Камень',rock:'Скала',moss:'Мох',sand:'Песок',ice:'Лёд',wood:'Древесина',platform:'Платформа',bush:'Куст',flower:'Цветок',mushroom:'Гриб',roots:'Корни',crystal:'Кристалл',tree:'Дерево',pebble:'Валун',spike:'Шипы',saw:'Пила',enemy:'Враг',coin:'Монета',checkpoint:'Чекпоинт',spawn:'Старт',exit:'Выход'};
 let map={version:2,name:'Новый уровень',sector:'01',width:100,height:40,cellSize:CELL,objects:[]};
 let tool='select',type='ground',zoom=1,offsetX=30,offsetY=30,grid=true,space=false,action=null,selected=new Set(),history=[],future=[],clipboard=[],preview=false,player=null,keys={},lastTime=0;
 const visible={terrain:true,hazards:true,entities:true,markers:true},locked={terrain:false,hazards:false,entities:false,markers:false};
@@ -136,7 +152,27 @@ new ResizeObserver(resize).observe(canvas);
 function cellAt(e){const r=canvas.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left-offsetX)/(CELL*zoom)),y:Math.floor((e.clientY-r.top-offsetY)/(CELL*zoom))}}
 function objectAt(x,y){for(let i=map.objects.length-1;i>=0;i--){const o=map.objects[i];if(o.x===x&&o.y===y&&visibleObj(o)&&!locked[layerOf(o)])return i}return -1}
 function drawObject(o,i){const x=o.x*CELL,y=o.y*CELL,s=CELL;ctx.save();ctx.globalAlpha=visibleObj(o)?1:.15;
-if(o.type==='ground'||o.type==='platform'){ctx.fillStyle=o.type==='ground'?'#405761':'#7bc64c';ctx.fillRect(x+1,y+1,s-2,s-2);ctx.fillStyle=o.type==='ground'?'#718b92':'#c3ff8e';ctx.fillRect(x+1,y+1,s-2,4);ctx.fillStyle='#071018';ctx.fillRect(x+1,y+s-5,s-2,4);ctx.strokeStyle='#172c35';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,s-3,s-3)}
+if(SOLID_TYPES.has(o.type)){
+ const base={ground:'#405761',grass:'#795238',dirt:'#895b38',stone:'#68747d',rock:'#3f474f',moss:'#4b5c3c',sand:'#b99a60',ice:'#579eaf',wood:'#76502f',platform:'#7bc64c'}[o.type];
+ const top={ground:'#718b92',grass:'#6fae50',dirt:'#b47b4c',stone:'#aab3b8',rock:'#68727b',moss:'#83a65a',sand:'#e0c58a',ice:'#b7f2f4',wood:'#bd8952',platform:'#c3ff8e'}[o.type];
+ ctx.fillStyle=base;ctx.fillRect(x+1,y+1,s-2,s-2);ctx.fillStyle=top;ctx.fillRect(x+1,y+1,s-2,o.type==='grass'?7:4);
+ ctx.fillStyle='#07101855';ctx.fillRect(x+1,y+s-5,s-2,4);ctx.strokeStyle='#172c35';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,s-3,s-3);
+ if(o.type==='grass'){ctx.strokeStyle='#a5d978';ctx.lineWidth=2;for(let n=5;n<29;n+=8){ctx.beginPath();ctx.moveTo(x+n,y+7);ctx.lineTo(x+n-2,y+2);ctx.stroke()}}
+ if(['dirt','sand'].includes(o.type)){ctx.fillStyle=o.type==='sand'?'#e8d29b':'#d19a64';for(let n=0;n<3;n++)ctx.fillRect(x+5+n*9,y+13+(n%2)*8,3,2)}
+ if(['stone','rock','moss'].includes(o.type)){ctx.strokeStyle=o.type==='moss'?'#a0c477':'#aab2b8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+7,y+13);ctx.lineTo(x+13,y+10);ctx.lineTo(x+19,y+15);ctx.lineTo(x+26,y+12);ctx.stroke()}
+ if(o.type==='ice'){ctx.strokeStyle='#d9ffff';ctx.beginPath();ctx.moveTo(x+7,y+12);ctx.lineTo(x+23,y+24);ctx.stroke()}
+ if(o.type==='wood'){ctx.strokeStyle='#d6a36b';ctx.beginPath();ctx.moveTo(x+8,y+10);ctx.lineTo(x+8,y+27);ctx.moveTo(x+19,y+10);ctx.lineTo(x+19,y+27);ctx.stroke()}
+}
+else if(['bush','flower','mushroom','roots','crystal','tree','pebble'].includes(o.type)){
+ const cx=x+s/2,cy=y+s/2;
+ if(o.type==='bush'){ctx.fillStyle='#2e693b';ctx.beginPath();ctx.arc(cx-6,cy+3,8,0,Math.PI*2);ctx.arc(cx+4,cy,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#72a95a';ctx.beginPath();ctx.arc(cx-4,cy-4,4,0,Math.PI*2);ctx.fill()}
+ else if(o.type==='flower'){ctx.strokeStyle='#6d9d4b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy+12);ctx.lineTo(cx,cy-2);ctx.stroke();ctx.fillStyle='#ed91c9';for(let a=0;a<5;a++){const an=a*Math.PI*2/5;ctx.beginPath();ctx.arc(cx+Math.cos(an)*5,cy-5+Math.sin(an)*5,3,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#ffd45e';ctx.beginPath();ctx.arc(cx,cy-5,3,0,Math.PI*2);ctx.fill()}
+ else if(o.type==='mushroom'){ctx.fillStyle='#e6d9bd';ctx.fillRect(cx-3,cy,6,11);ctx.fillStyle='#d85c54';ctx.beginPath();ctx.arc(cx,cy,10,Math.PI,0);ctx.fill();ctx.fillStyle='#fff0d8';ctx.beginPath();ctx.arc(cx-4,cy-5,2,0,Math.PI*2);ctx.arc(cx+4,cy-6,2,0,Math.PI*2);ctx.fill()}
+ else if(o.type==='roots'){ctx.strokeStyle='#9b744c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+3,y+5);ctx.quadraticCurveTo(cx,cy+3,x+10,y+29);ctx.moveTo(x+29,y+2);ctx.quadraticCurveTo(cx+4,cy+8,x+22,y+29);ctx.stroke()}
+ else if(o.type==='crystal'){ctx.fillStyle='#75e5e8';ctx.beginPath();ctx.moveTo(cx, y+2);ctx.lineTo(x+27,cy+4);ctx.lineTo(cx+3,y+30);ctx.lineTo(x+5,cy+9);ctx.closePath();ctx.fill();ctx.strokeStyle='#d4ffff';ctx.stroke()}
+ else if(o.type==='tree'){ctx.fillStyle='#76502f';ctx.fillRect(cx-3,cy-1,6,16);ctx.fillStyle='#356c43';ctx.beginPath();ctx.arc(cx,cy-7,12,0,Math.PI*2);ctx.arc(cx-7,cy,8,0,Math.PI*2);ctx.arc(cx+7,cy,8,0,Math.PI*2);ctx.fill()}
+ else{ctx.fillStyle='#7d8587';ctx.beginPath();ctx.ellipse(cx,cy+3,12,8,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b8c0c2';ctx.stroke()}
+}
 else if(o.type==='spike'){ctx.fillStyle=COLORS.spike;ctx.beginPath();ctx.moveTo(x+3,y+s-3);ctx.lineTo(x+s/2,y+4);ctx.lineTo(x+s-3,y+s-3);ctx.closePath();ctx.fill()}
 else if(o.type==='saw'){ctx.translate(x+s/2,y+s/2);ctx.fillStyle=COLORS.saw;ctx.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr=k%2?9:14;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.fillStyle='#34434a';ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill()}
 else{ctx.fillStyle=COLORS[o.type]||'#fff';ctx.beginPath();ctx.arc(x+s/2,y+s/2,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#09111a';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(({enemy:'E',coin:'$',checkpoint:'C',spawn:'S',exit:'X'})[o.type]||'?',x+s/2,y+s/2)}
@@ -216,7 +252,7 @@ function startPreview(){preview=true;$('canvaswrap').classList.add('preview');$(
 function stopPreview(){preview=false;$('canvaswrap').classList.remove('preview');$('previewBar').classList.remove('show');$('previewBtn').disabled=false;keys={};draw()}
 function restartPreview(){stopPreview();startPreview()}
 function previewLoop(t){if(!preview)return;const dt=Math.min(.033,(t-lastTime)/1000);lastTime=t;const left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,jump=keys.Space||keys.ArrowUp||keys.KeyW;player.vx=(right?190:0)-(left?190:0);if(jump&&player.onGround){player.vy=-430;player.onGround=false}player.vy=Math.min(700,player.vy+1050*dt);player.x+=player.vx*dt;player.y+=player.vy*dt;player.onGround=false;
- const solids=map.objects.filter(o=>o.type==='ground'||o.type==='platform');for(const o of solids){const bx=o.x*CELL,by=o.y*CELL;if(player.x+20>bx&&player.x<bx+CELL&&player.y+28>by&&player.y+28-player.vy*dt<=by+8&&player.vy>=0){player.y=by-28;player.vy=0;player.onGround=true}}
+ const solids=map.objects.filter(o=>SOLID_TYPES.has(o.type));for(const o of solids){const bx=o.x*CELL,by=o.y*CELL;if(player.x+20>bx&&player.x<bx+CELL&&player.y+28>by&&player.y+28-player.vy*dt<=by+8&&player.vy>=0){player.y=by-28;player.vy=0;player.onGround=true}}
  if(player.y>map.height*CELL||player.x<0||player.x>map.width*CELL){const s=map.objects.find(o=>o.type==='spawn');player.x=(s?s.x:1)*CELL;player.y=(s?s.y:Math.max(0,map.height-4))*CELL;player.vx=player.vy=0}
  const hit=map.objects.find(o=>['spike','saw','enemy'].includes(o.type)&&player.x+20>o.x*CELL+4&&player.x<o.x*CELL+28&&player.y+28>o.y*CELL+4&&player.y<o.y*CELL+28);if(hit){player.dead=true;player.x=(map.objects.find(o=>o.type==='spawn')?.x||1)*CELL;player.y=(map.objects.find(o=>o.type==='spawn')?.y||Math.max(0,map.height-4))*CELL;player.vx=player.vy=0;toast('Столкновение — возвращение на старт')}
  const ex=map.objects.find(o=>o.type==='exit');if(ex&&player.x+20>ex.x*CELL&&player.x<ex.x*CELL+CELL&&player.y+28>ex.y*CELL&&player.y<ex.y*CELL+CELL)toast('ФИНИШ ДОСТИГНУТ');
