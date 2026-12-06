@@ -4761,7 +4761,7 @@ class Game:
                 if pygame.Rect(870, 23, 205, 38).collidepoint(mouse_pos):
                     self.toggle_language()
                     return
-                if pygame.Rect(870, 70, 205, 38).collidepoint(mouse_pos):
+                if pygame.Rect(325, 475, 450, 42).collidepoint(mouse_pos):
                     self.open_level_editor()
                     return
                 menu_rects = [
@@ -7499,7 +7499,9 @@ class Game:
         pygame.draw.rect(self.screen, CYAN if self.language == "ru" else (52, 76, 98), language_rect, 1, border_radius=7)
         language_label = "ЯЗЫК: РУССКИЙ" if self.language == "ru" else "LANGUAGE: ENGLISH"
         draw_text(self.screen, self.font_xs, language_label, CYAN, language_rect.center, center=True, shadow=False)
-        editor_rect = pygame.Rect(870, 70, 205, 38)
+        # Keep the editor entry in the central menu column so it remains
+        # visible on narrow mobile browser viewports as well as desktop.
+        editor_rect = pygame.Rect(325, 475, 450, 42)
         self.draw_button_at("РЕДАКТОР УРОВНЕЙ" if self.language == "ru" else "LEVEL EDITOR", editor_rect, False)
         title = self.font_title.render("OXYGEN", True, WHITE)
         rect = title.get_rect(center=(WIDTH // 2, 125))
