@@ -24,6 +24,7 @@ from pathlib import Path
 import pygame
 
 from autumn_hills import AutumnHillsScene
+from awakening import AwakeningScene
 
 # -----------------------------------------------------------------------------
 # Configuration
@@ -721,37 +722,34 @@ class Particle:
 # -----------------------------------------------------------------------------
 LEVELS = [
     {
-        "name": "AUTUMN HILLS // OXYGEN",
-        "subtitle": "FOLLOW THE OLD PATH THROUGH THE RUINS",
-        "width": 22400,
-        "top_bound": 120,
-        "camera_top": 80,
-        "camera_bottom": 780,
-        "fall_limit": 1030,
-        "spawn": (156, 432),
-        "wall_jump": True,
-        "rooms": ((0,1320,100,475,"AUTUMN GATE"),(1320,2740,100,475,"LANTERN PATH"),(2740,4140,100,475,"BROKEN SHRINE"),(4140,5300,100,475,"THE SHOP"),(5300,7020,100,475,"RED CANOPY"),(7020,8640,100,475,"HUNTER'S REACH"),(8640,10400,100,475,"OLD ROOTS"),(10400,12200,100,475,"FLOODED ROOTS"),(12200,13580,100,475,"SECOND PORTAL"),(13580,15120,100,475,"CRUMBLING CANOPY"),(15120,16480,100,475,"OUN'TARDE RUN"),(16480,18680,100,475,"BROKEN SHRINE"),(18680,20200,100,475,"FINAL ASCENT"),(20200,20800,100,475,"LAST SHOP"),(20800,22400,100,475,"LEAF MONSTER")),
-        "room_connections": [["AUTUMN GATE","LANTERN PATH","main route: Autumn Hills traversal"],["LANTERN PATH","BROKEN SHRINE","main route: Autumn Hills traversal"],["BROKEN SHRINE","THE SHOP","main route: Autumn Hills traversal"],["THE SHOP","RED CANOPY","main route: Autumn Hills traversal"],["RED CANOPY","HUNTER'S REACH","main route: Autumn Hills traversal"],["HUNTER'S REACH","OLD ROOTS","main route: Autumn Hills traversal"],["OLD ROOTS","FLOODED ROOTS","main route: Autumn Hills traversal"],["FLOODED ROOTS","SECOND PORTAL","main route: Autumn Hills traversal"],["SECOND PORTAL","CRUMBLING CANOPY","main route: Autumn Hills traversal"],["CRUMBLING CANOPY","OUN'TARDE RUN","main route: Autumn Hills traversal"],["OUN'TARDE RUN","BROKEN SHRINE","main route: Autumn Hills traversal"],["BROKEN SHRINE","FINAL ASCENT","main route: Autumn Hills traversal"],["FINAL ASCENT","LAST SHOP","main route: Autumn Hills traversal"],["LAST SHOP","LEAF MONSTER","main route: Autumn Hills traversal"],["FLOODED ROOTS","SECOND PORTAL","upper return route"],["OUN'TARDE RUN","BROKEN SHRINE","optional lower seal route"],["BROKEN SHRINE","FINAL ASCENT","secret stair return"]],
-        "region_landmarks": {
-            "arrival": (150, 475), "lantern_path": (1800, 475),
-            "broken_shrine": (3300, 475), "shop": (4300, 475),
-            "red_canopy": (6000, 475), "hunters_reach": (7900, 475),
-            "old_roots": (9500, 475), "flooded_roots": (10000, 540),
-            "second_portal": (13000, 475), "final_ascent": (19500, 475),
-            "beacon_vault": (21400, 475)
-        },
-        "platforms": [[0,475,1320,24],[1360,475,1200,24],[2640,475,1260,24],[4100,475,90,24],[4330,475,130,24],[4500,475,1560,24],[6180,475,780,24],[7060,475,1420,24],[8560,475,200,24],[11000,475,140,24],[11140,475,1140,24],[12340,475,1180,24],[13580,475,1440,24],[15120,475,1240,24],[16480,475,140,24],[16780,475,940,24],[17780,475,420,24],[18680,475,1420,24],[20200,475,1580,24],[21960,475,440,24],[370,411,124,15],[610,379,140,15],[860,403,144,15],[1460,410,164,15],[1700,356,136,15],[2000,400,144,15],[2380,379,152,15],[2780,395,160,15],[3050,342,144,15],[3320,391,156,15],[3620,350,140,15],[3800,429,180,15],[4580,420,164,15],[4800,360,136,15],[5080,305,156,15],[5320,381,164,15],[5640,405,140,15],[5870,359,136,15],[6100,308,144,15],[6400,388,172,15],[6750,345,140,15],[7090,405,140,15],[7350,355,156,15],[7620,307,144,15],[7910,384,140,15],[8200,342,140,15],[8770,403,150,15],[9080,345,140,15],[9460,381,164,15],[9800,330,148,15],[10170,388,148,15],[11180,394,140,15],[11480,343,150,15],[11790,389,152,15],[12120,353,152,15],[12520,404,156,15],[12870,350,156,15],[13280,384,140,15],[13620,397,140,15],[13920,345,140,15],[14240,389,148,15],[14620,345,144,15],[15000,394,148,15],[15340,350,144,15],[15680,381,144,15],[16100,337,148,15],[16600,397,160,15],[16920,347,150,15],[17240,388,140,15],[17560,337,144,15],[18000,389,150,15],[18320,346,148,15],[18740,403,152,15],[19050,352,140,15],[19360,388,150,15],[19680,339,144,15],[20040,394,144,15],[3940,598,500,20],[4440,336,40,284],[4480,336,124,15],[8760,540,2240,35],[10340,515,760,18],[16460,652,220,17],[16460,693,2480,65],[18200,642,140,15],[18380,591,140,15],[18560,540,130,15],[8830,510,148,15],[9120,510,120,15],[9520,510,132,15],[9840,510,124,15],[10200,500,140,15],[10540,510,136,15],[10840,500,128,15]],
-        "moving_platforms": [[3690,416,84,12,"horizontal",110,1.25,0.2],[9260,510,80,12,"horizontal",120,1.1,1.1],[13820,407,84,12,"vertical",68,1.35,2.1]],
+        "name": "AWAKENING",
+        "subtitle": "SUBJECT 001 // VANTA",
+        "width": 3600,
+        "top_bound": 0,
+        "camera_top": 0,
+        "camera_bottom": 0,
+        "fall_limit": 880,
+        "spawn": (620, 505),
+        "wall_jump": False,
+        "walk_only": True,
+        "no_cassettes": True,
+        "rooms": ((0, 3600, 0, 548, "AWAKENING LAB"),),
+        "platforms": [[0, 548, 3600, 72]],
+        "moving_platforms": [],
+        "pit_floors": [],
+        "breakaway_platforms": [],
         "launch_pads": [],
-        "coins": [[410,381],[480,345],[550,381],[780,336],[860,302],[940,336],[1150,381],[1480,345],[1580,305],[1690,330],[2090,352],[2180,321],[2270,352],[2870,352],[2960,266],[3060,352],[3420,345],[3520,308],[3640,345],[4640,375],[4780,323],[4880,305],[5210,269],[5460,368],[5720,378],[5940,317],[6060,292],[6280,324],[6440,350],[6660,313],[7160,371],[7320,314],[7520,307],[7800,339],[8100,291],[8260,324],[8940,345],[9160,301],[9360,371],[9660,295],[10000,374],[10240,342],[10560,495],[10800,432],[11260,352],[11400,265],[11700,352],[12000,316],[12480,365],[12700,308],[12960,355],[13200,350],[13740,355],[14000,311],[14380,345],[14680,307],[15180,375],[15420,316],[15720,350],[16020,301],[16640,365],[16920,302],[17220,350],[17560,304],[18020,353],[18300,311],[18860,359],[19140,316],[19460,355],[19780,302],[20100,349],[20460,349]],
-        "drones": [[860,450,760,1000],[2020,450,2000,2000],[2900,450,2800,3150],[3490,450,3490,3490],[4880,450,4600,5120],[5650,450,5650,5650],[6380,363,6320,6540],[7320,450,7160,7520],[7980,450,7860,8220],[9500,450,9360,9660],[12540,450,12400,12760],[13000,450,13000,13000],[13800,450,13700,14000],[14700,450,14700,14700],[15400,450,15400,15800],[16080,450,16020,16160],[16760,450,16760,16760],[17040,450,16880,17180],[17400,450,17340,17500],[18100,450,18000,18360],[19560,450,19560,19560],[20100,450,19940,20200]],
-        "seekers": [[6780,334,6780,6780],[8320,381,8320,8320],[9140,316,9140,9140],[11660,310,11660,11660],[14300,323,14300,14300],[18980,342,18980,18980]],
+        "lasers": [],
+        "coins": [],
+        "drones": [],
+        "seekers": [],
         "spiders": [],
         "turrets": [],
-        "spikes": [[1320,469,44],[2560,469,84],[3900,465,80],[5720,466,100],[6940,466,120],[8480,466,90],[9860,707,224],[10620,707,188],[12140,466,190],[13500,466,80],[15020,466,92],[16340,466,100],[16790,678,1020],[18500,466,144],[20160,466,56]],
-        "checkpoints": [[0,475],[4224,475],[6660,475],[12820,475],[16660,475],[20460,475]],
-        "secrets": [[370,370,200,100,"AUTUMN GATE CACHE"],[2960,290,240,100,"BROKEN SHRINE CACHE"],[8200,300,240,100,"OLD ROOTS OVERLOOK"],[16460,610,500,110,"POWER SEAL CHAMBER"]],
-        "exit": (22270, 393)
+        "saws": [],
+        "spikes": [],
+        "checkpoints": [],
+        "secrets": [],
+        "exit": (3492, 466),
     },
     {
         "name": "PURPLE STATIC",
@@ -1059,6 +1057,7 @@ class Level:
         self.platforms = [Platform(*p) for p in data["platforms"]] + self.moving_platforms
         self.solids = [p.rect for p in self.platforms]
         self.wall_jump_enabled = bool(data.get("wall_jump", False))
+        self.walk_only = bool(data.get("walk_only", False))
         self.launch_pads = [pygame.Rect(x, y - 12, w, 12)
                             for x, y, w in data.get("launch_pads", [])]
         self.coins = [Coin(x, y, random.random() * math.tau) for x, y in data["coins"]]
@@ -1270,9 +1269,9 @@ class Player:
         else:
             self.coyote = max(0.0, self.coyote - dt)
 
-        can_ground_jump = self.coyote > 0
+        can_ground_jump = self.coyote > 0 and not level.walk_only
         max_jumps = 2 + self.extra_jumps if self.character_id == "jumper" else 1
-        can_double_jump = self.character_id == "jumper" and self.jump_count < max_jumps
+        can_double_jump = not level.walk_only and self.character_id == "jumper" and self.jump_count < max_jumps
         can_wall_jump = level.wall_jump_enabled and not self.on_ground and (self.touching_left or self.touching_right)
         if self.jump_buffer > 0 and (can_ground_jump or can_wall_jump or can_double_jump):
             burst_color = CHARACTERS[self.character_id]["accent"]
@@ -1878,6 +1877,8 @@ class Game:
         self.apply_pending_achievement_rewards()
         self.mode = "menu"
         self.autumn_hills_scene: AutumnHillsScene | None = None
+        self.awakening_scene: AwakeningScene | None = None
+        self.awakening_door_solid: pygame.Rect | None = None
         self.level_index = 0
         self.level = Level(0)
         self.player = Player(self.level.spawn, speed_level=self.save_data["speed_level"])
@@ -2505,6 +2506,43 @@ class Game:
         self.character_select_selection = self.character_index
         self.mode = "character_select"
 
+    def is_awakening_sector(self) -> bool:
+        return (self.level_index == 0 and self.awakening_scene is not None
+                and not getattr(self, "is_arena_mode", False))
+
+    def handle_awakening_action(self) -> None:
+        if not self.is_awakening_sector():
+            return
+        result = self.awakening_scene.handle_action(self.player.x)
+        if result == "intro_finished":
+            self.player.x, self.player.y = map(float, self.level.spawn)
+            self.player.vx = self.player.vy = 0.0
+            self.player.on_ground = True
+            self.player.jump_buffer = 0.0
+            self.save_data["awakening_seen"] = True
+            self.save_progress()
+        elif result == "generator_started":
+            self.notice = "POWER RESTORING"
+            self.notice_timer = 2.5
+
+    def update_awakening_scene(self, dt: float) -> None:
+        if not self.is_awakening_sector():
+            return
+        result = self.awakening_scene.update(dt, self.player)
+        self.camera_x = self.awakening_scene.camera_x
+        if result == "intro_finished":
+            self.save_data["awakening_seen"] = True
+            self.save_progress()
+        elif result == "generator_online":
+            if self.awakening_door_solid is not None:
+                try:
+                    self.level.solids.remove(self.awakening_door_solid)
+                except ValueError:
+                    pass
+                self.awakening_door_solid = None
+            self.notice = "AWAKENING COMPLETE"
+            self.notice_timer = 5.0
+
     def start_arena_mode(self) -> None:
         self.map_open = False
         self.coin_multiplier_timer = 0.0
@@ -2512,6 +2550,7 @@ class Game:
         self.pending_next_level = None
         self.level_index = 0
         self.level = Level(0)
+        self.level.walk_only = False
         self.level.width = WIDTH
         self.level.spawn = (70, 420)
         self.level.platforms = [Platform(0, 500, WIDTH, 120), Platform(180, 390, 170, 16),
@@ -2705,8 +2744,18 @@ class Game:
             self.level.coin_doubler.collected = True
         for coin_index, coin in enumerate(self.level.coins):
             coin.collected = f"{index}:{coin_index}" in self.collected_coin_keys
-        self.player = Player(self.level.spawn, self.character_id,
+        self.awakening_scene = (AwakeningScene(WIDTH, HEIGHT,
+                                seen=bool(self.save_data.get("awakening_seen", False)))
+                               if index == 0 else None)
+        character_id = "runner" if index == 0 else self.character_id
+        self.player = Player(self.level.spawn, character_id,
                              speed_level=self.save_data["speed_level"])
+        self.awakening_door_solid = None
+        if self.awakening_scene is not None:
+            self.awakening_scene.begin_player(self.player, self.level.spawn)
+            self.awakening_door_solid = pygame.Rect(AwakeningScene.EXIT_X - 4, 225, 16,
+                                                    AwakeningScene.FLOOR_Y - 225)
+            self.level.solids.append(self.awakening_door_solid)
         self.apply_player_skills()
         self.run_filter_hp_bonus = bool(self.save_data.get("filter_boost", False))
         if self.run_filter_hp_bonus:
@@ -2732,6 +2781,9 @@ class Game:
         self.map_open = False
         if self.is_arena_mode:
             self.start_arena_mode()
+            return
+        if self.level_index == 0:
+            self.load_level(0)
             return
         self.healing_crystal = None
         self.boss_arena_active = False
@@ -2944,6 +2996,8 @@ class Game:
         self.menu_selection = 0
 
     def fire_player_shot(self) -> None:
+        if self.is_awakening_sector():
+            return
         character_id = self.player.character_id
         if self.mode not in ("playing", "safehouse") or character_id not in ("shooter", "flyer"):
             return
@@ -3008,7 +3062,7 @@ class Game:
             self.notice_timer = 1.3
 
     def process_dash_event(self) -> None:
-        if self.mode == "playing":
+        if self.mode == "playing" and not self.is_awakening_sector():
             old_dash = self.player.dash_time
             self.player.begin_dash(self.particles)
             if self.player.dash_time > old_dash:
@@ -3284,6 +3338,16 @@ class Game:
                     self.menu_selection = 0
 
             elif self.mode == "playing":
+                if self.is_awakening_sector():
+                    if self.awakening_scene.in_cinematic:
+                        self.handle_awakening_action()
+                    elif event.key in (pygame.K_e, pygame.K_RETURN):
+                        self.handle_awakening_action()
+                    elif event.key == pygame.K_ESCAPE:
+                        self.mode = "paused"
+                    elif event.key == pygame.K_r:
+                        self.restart_level()
+                    return
                 if event.key == pygame.K_TAB:
                     self.map_open = not self.map_open
                 elif self.map_open and event.key == pygame.K_ESCAPE:
@@ -3347,6 +3411,10 @@ class Game:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mouse_pos = self.logical_mouse_pos(event.pos)
             if self.mode == "playing":
+                if self.is_awakening_sector():
+                    if self.awakening_scene.in_cinematic or self.awakening_scene.is_near_generator(self.player.x):
+                        self.handle_awakening_action()
+                    return
                 self.fire_player_shot()
 
             elif self.mode == "menu":
@@ -3516,6 +3584,10 @@ class Game:
             return
         if self.mode != "playing" or self.map_open:
             return
+        if self.is_awakening_sector():
+            self.update_awakening_scene(dt)
+            if self.awakening_scene.in_cinematic:
+                return
         self.level_elapsed += dt
 
         keys = pygame.key.get_pressed()
@@ -3835,7 +3907,9 @@ class Game:
 
         # Exit gate.
         if self.mode == "playing" and self.player.rect.colliderect(self.level.exit_rect):
-            if self.level.boss is not None and not self.level.boss.defeated:
+            if self.is_awakening_sector() and not self.awakening_scene.powered:
+                pass
+            elif self.level.boss is not None and not self.level.boss.defeated:
                 self.notice = f"DEFEAT {self.level.boss.name} // EXIT SEALED"
                 self.notice_timer = max(self.notice_timer, 0.9)
             else:
@@ -4195,6 +4269,10 @@ class Game:
             pygame.draw.line(self.screen, (74, 132, 137),
                              (gate_x, gate_y - 96), (gate_x, gate_y + 96), 2)
     def draw_world(self) -> None:
+        if self.is_awakening_sector():
+            self.awakening_scene.draw(self.screen, self.player, self.camera_x, self.time,
+                                      self.font_xs, self.font_s, localize)
+            return
         theme = THEMES[self.level_index]
         accent, accent2 = theme["accent"], theme["accent2"]
         if self.level_index == 0:
@@ -4277,6 +4355,10 @@ class Game:
         self.screen.blit(self.surface_grain, (0, 0))
         self.screen.blit(self.vignette, (0, 0))
     def draw_hud(self) -> None:
+        if self.is_awakening_sector():
+            self.awakening_scene.draw_hud(self.screen, self.player.x,
+                                          self.font_xs, self.font_s, localize)
+            return
         theme = THEMES[self.level_index]
         # Top left label.
         pygame.draw.rect(self.screen, (7, 12, 27), (22, 18, 255, 76), border_radius=8)

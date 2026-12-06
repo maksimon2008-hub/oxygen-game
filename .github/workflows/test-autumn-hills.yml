@@ -34,7 +34,7 @@ jobs:
       - name: Compile both builds and run structural tests
         run: |
           set -euo pipefail
-          python -m py_compile neon_ruins_platformer/main.py neon_ruins_platformer/autumn_hills.py oxygen_web/main.py oxygen_web/autumn_hills.py
+          python -m py_compile neon_ruins_platformer/main.py neon_ruins_platformer/autumn_hills.py neon_ruins_platformer/awakening.py oxygen_web/main.py oxygen_web/autumn_hills.py oxygen_web/awakening.py
           python -m unittest discover -s tests -v
 
       - name: Install Pygame CE
