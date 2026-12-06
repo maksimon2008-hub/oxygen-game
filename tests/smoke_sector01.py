@@ -60,6 +60,20 @@ def smoke_build(relative_path: str, module_name: str) -> None:
             assert game.player.on_ground
             assert game.save_data["awakening_seen"]
 
+            # Camera follow must carry VANTA into the generator area without
+            # resetting to the cinematic pan position after each frame.
+            game.player.x = module.AwakeningScene.GENERATOR_X - 320
+            for _ in range(90):
+                game.update(1 / 60)
+            player_screen_x = game.player.x + game.player.w / 2 - game.camera_x
+            assert game.camera_x > 500 and module.WIDTH * 0.25 <= player_screen_x <= module.WIDTH * 0.75, (
+                f"Camera did not follow VANTA to the generator area: "
+                f"camera={game.camera_x:.1f}, player-screen-x={player_screen_x:.1f}"
+            )
+            assert game.awakening_door_solid in game.level.solids, (
+                "The airlock must remain blocked until generator power is restored."
+            )
+
             # Walk to the generator, activate it, and verify the exit unlock.
             game.player.x = module.AwakeningScene.GENERATOR_X - 15
             game.handle_awakening_action()
@@ -69,6 +83,7 @@ def smoke_build(relative_path: str, module_name: str) -> None:
             assert game.awakening_scene.powered
             assert game.awakening_scene.generator_active
             assert game.awakening_door_solid is None
+            assert game.awakening_door_platform is None
             game.draw_world()
             game.draw_hud()
 
