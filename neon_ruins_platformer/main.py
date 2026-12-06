@@ -3928,10 +3928,15 @@ class Game:
             else:
                 self.complete_current_level()
 
-        # Sector 01's awakening scene owns its horizontal camera follow so
-        # the cinematic pan and the exploration camera never fight each other.
+        # Sector 01: the intro owns its cinematic pan; after that, update
+        # the exploration camera exactly once, after player physics. A direct
+        # camera target avoids accumulated smoothing jitter on browser/mobile.
         if self.is_awakening_sector():
-            self.camera_x = self.awakening_scene.camera_x
+            if self.awakening_scene.in_cinematic:
+                self.camera_x = self.awakening_scene.camera_x
+            else:
+                max_camera = max(0.0, self.awakening_scene.WORLD_WIDTH - WIDTH)
+                self.camera_x = max(0.0, min(self.player.x - WIDTH * 0.39, max_camera))
         else:
             # Smooth camera for the remaining campaign sectors.
             target = self.player.x - WIDTH * 0.39
