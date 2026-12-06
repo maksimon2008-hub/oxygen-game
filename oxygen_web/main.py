@@ -1948,6 +1948,11 @@ class Player:
         else:
             self.coyote = max(0.0, self.coyote - dt)
 
+        # Mobile jump is an auto-hop: while the jump button remains held,
+        # queue another ground jump as soon as the player lands.
+        if self.mobile_jump_held and self.on_ground and self.jump_buffer <= 0:
+            self.jump_buffer = 0.12
+
         can_ground_jump = self.coyote > 0
         max_jumps = 2 + self.extra_jumps if self.character_id == "jumper" else 1
         can_double_jump = self.character_id == "jumper" and self.jump_count < max_jumps
