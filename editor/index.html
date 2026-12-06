@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>OXYGEN — Level Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#070b12;--panel:#0d1621;--panel2:#111f2c;--line:#243746;--text:#dce9e7;--muted:#81939c;--acid:#a5ff63;--cyan:#62d9e8;--red:#ff6577}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.4 Inter,system-ui,Arial,sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:#12202b;color:var(--text);padding:7px 9px;border-radius:4px;cursor:pointer;white-space:nowrap}button:hover{border-color:var(--acid);color:var(--acid)}button:disabled{opacity:.35;cursor:not-allowed}
+.top{height:50px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:#09111a}.logo{font-weight:900;letter-spacing:.2em;color:var(--acid);font-size:16px}.sub{color:var(--muted);letter-spacing:.12em;font-size:10px}.spacer{flex:1}.layout{height:calc(100% - 50px);display:grid;grid-template-columns:194px minmax(0,1fr) 218px}
+.side{background:var(--panel);padding:10px;overflow:auto;min-width:0}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}.heading{font-size:10px;letter-spacing:.16em;color:var(--muted);font-weight:800;margin:3px 0 9px}.group{margin-bottom:16px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tool{display:flex;align-items:center;gap:6px;text-align:left;min-height:34px;padding:5px 7px;background:#0b141e;font-size:11px}.tool.active{border-color:var(--acid);background:#18271d;color:var(--acid);box-shadow:inset 0 0 0 1px #a5ff6330}.swatch{width:17px;height:17px;border-radius:2px;display:inline-grid;place-items:center;font-size:10px;font-weight:900;flex:none}.hint{color:var(--muted);font-size:10px;line-height:1.55}.rowline{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:7px 0}.rowline label{color:var(--muted);font-size:10px}.rowline input,.rowline select{width:82px;min-width:0;background:#08121b;border:1px solid var(--line);border-radius:4px;padding:5px;color:var(--text)}
+.workspace{display:flex;flex-direction:column;min-width:0;min-height:0}.toolbar{height:40px;display:flex;align-items:center;gap:5px;padding:0 8px;background:#0a131d;border-bottom:1px solid var(--line);flex:none}.toolbar button{padding:5px 8px;font-size:11px}.sep{height:18px;width:1px;background:var(--line);margin:0 3px}.status{margin-left:auto;color:var(--muted);font:10px ui-monospace,monospace}.canvaswrap{position:relative;flex:1;min-height:0;overflow:hidden;background:#050a10}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.footer{height:25px;display:flex;align-items:center;gap:13px;padding:0 9px;background:#09111a;border-top:1px solid var(--line);color:var(--muted);font:9px ui-monospace,monospace}.primary{border-color:#6b9f4d;color:var(--acid)}.danger{color:#ff8585}.object-list{display:flex;flex-direction:column;gap:4px}.object-row{display:flex;align-items:center;justify-content:space-between;padding:5px 6px;background:#0a141e;border:1px solid #1b2b38;border-radius:3px;font-size:10px}.object-row small{color:var(--muted);font-family:ui-monospace,monospace}.layer-row{display:flex;align-items:center;gap:6px;padding:5px 3px;color:var(--muted);font-size:10px}.layer-row input{accent-color:var(--acid)}.layer-row button{padding:2px 5px;font-size:9px;margin-left:auto}.canvaswrap.preview canvas{cursor:default}#toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#16251b;border:1px solid #527b3e;color:var(--acid);padding:7px 11px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}#previewBar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:6px 9px;background:#101d29eF;border:1px solid var(--cyan);border-radius:4px;z-index:5;font-size:10px}#previewBar button{padding:4px 8px}#previewBar.show{display:flex}
+@media(max-width:850px){.layout{grid-template-columns:145px minmax(0,1fr)}.right{display:none}.side{padding:7px}.tool{font-size:10px}}
+@media(max-width:560px){.layout{grid-template-columns:108px minmax(0,1fr)}.tools{grid-template-columns:1fr}.side{padding:5px}.tool{min-height:29px;padding:4px;font-size:10px}.toolbar{gap:2px;padding:0 3px}.toolbar button{padding:4px 5px;font-size:9px}.logo{font-size:13px}.sub{display:none}.top{gap:5px;padding:0 6px}.footer{gap:6px;font-size:8px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">OXYGEN</div><div class="sub">LEVEL EDITOR / GEOMETRY MODE</div><div class="spacer"></div><button id="backBtn">В игру</button><button id="saveBtn" class="primary">Сохранить</button><button id="exportBtn" class="primary">Экспорт</button></header>
+<div class="layout">
+<aside class="side left">
+<section class="group"><div class="heading">РЕЖИМ</div><div class="tools" id="tools">
+<button class="tool active" data-tool="select"><span class="swatch">↖</span>Выбор</button>
+<button class="tool" data-tool="paint"><span class="swatch">✎</span>Кисть</button>
+<button class="tool" data-tool="rect"><span class="swatch">▧</span>Область</button>
+<button class="tool" data-tool="erase"><span class="swatch">⌫</span>Ластик</button>
+</div></section>
+<section class="group"><div class="heading">БЛОКИ</div><div class="tools" id="palette">
+<button class="tool active" data-type="ground"><span class="swatch" style="background:#536a72"></span>Земля</button>
+<button class="tool" data-type="platform"><span class="swatch" style="background:#a5ff63"></span>Платформа</button>
+<button class="tool" data-type="spike"><span class="swatch" style="background:#ff6577">▲</span>Шипы</button>
+<button class="tool" data-type="saw"><span class="swatch" style="background:#dce9e7;color:#15232b">✹</span>Пила</button>
+<button class="tool" data-type="enemy"><span class="swatch" style="background:#ff9b55;color:#15232b">E</span>Враг</button>
+<button class="tool" data-type="coin"><span class="swatch" style="background:#ffd45e;color:#15232b">$</span>Монета</button>
+<button class="tool" data-type="checkpoint"><span class="swatch" style="background:#62d9e8;color:#15232b">C</span>Чекпоинт</button>
+<button class="tool" data-type="spawn"><span class="swatch" style="background:#a5ff63;color:#15232b">S</span>Старт</button>
+<button class="tool" data-type="exit"><span class="swatch" style="background:#c59aff;color:#15232b">X</span>Выход</button>
+</div></section>
+<section class="group"><div class="heading">СЛОИ</div><div id="layers">
+<label class="layer-row"><input type="checkbox" data-layer="terrain" checked> Геометрия <button data-lock="terrain">🔓</button></label>
+<label class="layer-row"><input type="checkbox" data-layer="hazards" checked> Опасности <button data-lock="hazards">🔓</button></label>
+<label class="layer-row"><input type="checkbox" data-layer="entities" checked> Объекты <button data-lock="entities">🔓</button></label>
+<label class="layer-row"><input type="checkbox" data-layer="markers" checked> Маркеры <button data-lock="markers">🔓</button></label>
+</div></section>
+<section class="group"><div class="heading">КАРТА</div>
+<div class="rowline"><label>Ширина</label><input id="mapW" type="number" min="20" max="300" value="100"></div>
+<div class="rowline"><label>Высота</label><input id="mapH" type="number" min="12" max="100" value="40"></div>
+<button id="resizeBtn" style="width:100%">Изменить размер</button>
+</section>
+<section class="group"><div class="heading">УПРАВЛЕНИЕ</div><div class="hint">ЛКМ — поставить / выбрать<br>Зажать — рисовать / двигать<br>Shift + клик — добавить к выбору<br>ПКМ — удалить<br>Колесо — масштаб<br>Пробел + мышь — камера<br>Ctrl+C / Ctrl+V — копия<br>Ctrl+D — дубликат<br>Delete — удалить<br>Ctrl+Z / Ctrl+Y — отмена / повтор</div></section>
+</aside>
+<main class="workspace">
+<div class="toolbar"><button id="undoBtn" title="Ctrl+Z">↶</button><button id="redoBtn" title="Ctrl+Y">↷</button><span class="sep"></span><button id="zoomOut">−</button><button id="zoomReset">100%</button><button id="zoomIn">+</button><span class="sep"></span><button id="gridBtn">Сетка ✓</button><button id="fitBtn">Вписать</button><span class="sep"></span><button id="previewBtn" class="primary">▶ Тест</button><div class="status" id="coords">X: — Y: —</div></div>
+<div class="canvaswrap" id="canvaswrap"><canvas id="map"></canvas><div id="previewBar"><b>ТЕСТ УРОВНЯ</b><span>← → двигаться · Space прыгать</span><button id="restartPreview">Сначала</button><button id="stopPreview">В редактор</button></div><div id="toast"></div></div>
+<div class="footer"><span id="sizeLabel">100 × 40</span><span id="countLabel">БЛОКОВ: 0</span><span>GRID: 32</span><span id="selectionLabel">ВЫБРАНО: 0</span><span style="margin-left:auto">OXYGEN // EDITOR</span></div>
+</main>
+<aside class="side right">
+<section class="group"><div class="heading">СВОЙСТВА УРОВНЯ</div>
+<div class="rowline"><label>Название</label><input id="levelName" value="Новый уровень" style="width:125px"></div>
+<div class="rowline"><label>Сектор</label><input id="sector" value="01" style="width:70px"></div>
+<div class="rowline"><label>Сетка</label><select id="snap"><option value="1">1 клетка</option><option value="2">2 клетки</option><option value="4">4 клетки</option></select></div>
+</section>
+<section class="group"><div class="heading">ВЫДЕЛЕНИЕ</div><div id="selectedInfo" class="object-row">Ничего не выбрано</div><div class="rowline"><label>X</label><input id="propX" type="number" disabled></div><div class="rowline"><label>Y</label><input id="propY" type="number" disabled></div><button id="duplicateBtn" style="width:100%">Дублировать выбор</button><button id="deleteBtn" class="danger" style="width:100%;margin-top:5px">Удалить выбор</button></section>
+<section class="group"><div class="heading">СОДЕРЖИМОЕ</div><div class="object-list" id="objectList"></div></section>
+<section class="group"><div class="heading">ПРОЕКТ</div><button id="importBtn" style="width:100%">Импорт JSON</button><input id="fileInput" type="file" accept=".json,application/json" hidden><button id="downloadBtn" style="width:100%;margin-top:5px">Скачать JSON</button><div class="hint" style="margin-top:8px">Проект автоматически сохраняется в этом браузере после нажатия «Сохранить». Для переноса между устройствами используй JSON.</div></section>
+</aside>
+</div>
+<script>
+(()=>{
+'use strict';
+const CELL=32,canvas=document.getElementById('map'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+const COLORS={ground:'#536a72',platform:'#a5ff63',spike:'#ff6577',saw:'#dce9e7',enemy:'#ff9b55',coin:'#ffd45e',checkpoint:'#62d9e8',spawn:'#a5ff63',exit:'#c59aff'};
+const LAYER={ground:'terrain',platform:'terrain',spike:'hazards',saw:'hazards',enemy:'entities',coin:'entities',checkpoint:'markers',spawn:'markers',exit:'markers'};
+const LABEL={ground:'Земля',platform:'Платформа',spike:'Шипы',saw:'Пила',enemy:'Враг',coin:'Монета',checkpoint:'Чекпоинт',spawn:'Старт',exit:'Выход'};
+let map={version:2,name:'Новый уровень',sector:'01',width:100,height:40,cellSize:CELL,objects:[]};
+let tool='select',type='ground',zoom=1,offsetX=30,offsetY=30,grid=true,space=false,action=null,selected=new Set(),history=[],future=[],clipboard=[],preview=false,player=null,keys={},lastTime=0;
+const visible={terrain:true,hazards:true,entities:true,markers:true},locked={terrain:false,hazards:false,entities:false,markers:false};
+function layerOf(o){return LAYER[o.type]||'entities'}
+function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1500)}
+function snap(){history.push(JSON.stringify(map));if(history.length>100)history.shift();future=[];historyUI()}
+function historyUI(){$('undoBtn').disabled=!history.length;$('redoBtn').disabled=!future.length}
+function restore(s){map=JSON.parse(s);selected.clear();renderAll()}
+function undo(){if(!history.length)return;future.push(JSON.stringify(map));restore(history.pop());historyUI()}
+function redo(){if(!future.length)return;history.push(JSON.stringify(map));restore(future.pop());historyUI()}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));canvas.style.cursor=t==='select'?'default':t==='erase'?'not-allowed':'crosshair'}
+function setType(t){type=t;setTool('paint');document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===t))}
+function visibleObj(o){return visible[layerOf(o)]}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);draw()}
+new ResizeObserver(resize).observe(canvas);
+function cellAt(e){const r=canvas.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left-offsetX)/(CELL*zoom)),y:Math.floor((e.clientY-r.top-offsetY)/(CELL*zoom))}}
+function objectAt(x,y){for(let i=map.objects.length-1;i>=0;i--){const o=map.objects[i];if(o.x===x&&o.y===y&&visibleObj(o)&&!locked[layerOf(o)])return i}return -1}
+function drawObject(o,i){const x=o.x*CELL,y=o.y*CELL,s=CELL;ctx.save();ctx.globalAlpha=visibleObj(o)?1:.15;
+if(o.type==='ground'||o.type==='platform'){ctx.fillStyle=o.type==='ground'?'#405761':'#7bc64c';ctx.fillRect(x+1,y+1,s-2,s-2);ctx.fillStyle=o.type==='ground'?'#718b92':'#c3ff8e';ctx.fillRect(x+1,y+1,s-2,4);ctx.fillStyle='#071018';ctx.fillRect(x+1,y+s-5,s-2,4);ctx.strokeStyle='#172c35';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,s-3,s-3)}
+else if(o.type==='spike'){ctx.fillStyle=COLORS.spike;ctx.beginPath();ctx.moveTo(x+3,y+s-3);ctx.lineTo(x+s/2,y+4);ctx.lineTo(x+s-3,y+s-3);ctx.closePath();ctx.fill()}
+else if(o.type==='saw'){ctx.translate(x+s/2,y+s/2);ctx.fillStyle=COLORS.saw;ctx.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr=k%2?9:14;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.fillStyle='#34434a';ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill()}
+else{ctx.fillStyle=COLORS[o.type]||'#fff';ctx.beginPath();ctx.arc(x+s/2,y+s/2,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='#09111a';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(({enemy:'E',coin:'$',checkpoint:'C',spawn:'S',exit:'X'})[o.type]||'?',x+s/2,y+s/2)}
+if(selected.has(i)){ctx.strokeStyle='#fff';ctx.lineWidth=2/zoom;ctx.setLineDash([4/zoom,3/zoom]);ctx.strokeRect(x+1,y+1,s-2,s-2)}ctx.restore()}
+function draw(){
+ const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0a1722');bg.addColorStop(1,'#050a10');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.translate(offsetX,offsetY);ctx.scale(zoom,zoom);ctx.fillStyle='#0a1119';ctx.fillRect(0,0,map.width*CELL,map.height*CELL);
+ if(grid){ctx.strokeStyle='rgba(119,158,174,.16)';ctx.lineWidth=1/zoom;ctx.beginPath();for(let x=0;x<=map.width;x++){ctx.moveTo(x*CELL,0);ctx.lineTo(x*CELL,map.height*CELL)}for(let y=0;y<=map.height;y++){ctx.moveTo(0,y*CELL);ctx.lineTo(map.width*CELL,y*CELL)}ctx.stroke()}
+ map.objects.forEach(drawObject);
+ if(action&&action.kind==='marquee'){const a=action.start,b=action.current;ctx.fillStyle='#a5ff6320';ctx.fillRect(Math.min(a.x,b.x)*CELL,Math.min(a.y,b.y)*CELL,(Math.abs(a.x-b.x)+1)*CELL,(Math.abs(a.y-b.y)+1)*CELL);ctx.strokeStyle='#a5ff63';ctx.lineWidth=1/zoom;ctx.strokeRect(Math.min(a.x,b.x)*CELL,Math.min(a.y,b.y)*CELL,(Math.abs(a.x-b.x)+1)*CELL,(Math.abs(a.y-b.y)+1)*CELL)}
+ if(action&&action.kind==='rect'){const a=action.start,b=action.current;ctx.fillStyle='#a5ff6325';ctx.fillRect(Math.min(a.x,b.x)*CELL,Math.min(a.y,b.y)*CELL,(Math.abs(a.x-b.x)+1)*CELL,(Math.abs(a.y-b.y)+1)*CELL);ctx.strokeStyle='#a5ff63';ctx.lineWidth=1/zoom;ctx.strokeRect(Math.min(a.x,b.x)*CELL,Math.min(a.y,b.y)*CELL,(Math.abs(a.x-b.x)+1)*CELL,(Math.abs(a.y-b.y)+1)*CELL)}
+ if(preview&&player){ctx.fillStyle='#f1f5ee';ctx.fillRect(player.x,player.y,20,28);ctx.fillStyle='#a5ff63';ctx.fillRect(player.x+12,player.y+6,4,4)}
+ ctx.strokeStyle='#a5ff63';ctx.lineWidth=2/zoom;ctx.strokeRect(0,0,map.width*CELL,map.height*CELL);ctx.restore()
+}
+function renderAll(){draw();panels()}
+function panels(){
+ $('sizeLabel').textContent=map.width+' × '+map.height;$('countLabel').textContent='БЛОКОВ: '+map.objects.length;$('selectionLabel').textContent='ВЫБРАНО: '+selected.size;
+ $('levelName').value=map.name||'';$('sector').value=map.sector||'01';
+ const counts={};map.objects.forEach(o=>counts[o.type]=(counts[o.type]||0)+1);
+ $('objectList').innerHTML=Object.entries(counts).map(([k,v])=>'<div class="object-row"><span>'+LABEL[k]+'</span><small>'+v+'</small></div>').join('')||'<div class="hint">Карта пока пустая</div>';
+ const ids=[...selected],o=ids.length===1?map.objects[ids[0]]:null;$('selectedInfo').textContent=ids.length===0?'Ничего не выбрано':ids.length+' объект(а)';
+ $('propX').disabled=!o;$('propY').disabled=!o;$('propX').value=o?o.x:'';$('propY').value=o?o.y:'';
+}
+function validCell(x,y){return x>=0&&y>=0&&x<map.width&&y<map.height}
+function place(x,y){if(!validCell(x,y)||locked[LAYER[type]])return;if(['spawn','exit'].includes(type))map.objects=map.objects.filter(o=>o.type!==type);const exists=map.objects.some(o=>o.x===x&&o.y===y&&o.type===type);if(!exists)map.objects.push({type,x,y})}
+function erase(x,y){const i=map.objects.findIndex(o=>o.x===x&&o.y===y&&visibleObj(o)&&!locked[layerOf(o)]);if(i>=0){map.objects.splice(i,1);selected.delete(i)}}
+function applyRect(a,b){const x1=Math.max(0,Math.min(a.x,b.x)),x2=Math.min(map.width-1,Math.max(a.x,b.x)),y1=Math.max(0,Math.min(a.y,b.y)),y2=Math.min(map.height-1,Math.max(a.y,b.y));for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)place(x,y)}
+function moveSelection(dx,dy){if(!selected.size)return;snap();const ids=[...selected];ids.forEach(i=>{const o=map.objects[i];o.x=Math.max(0,Math.min(map.width-1,o.x+dx));o.y=Math.max(0,Math.min(map.height-1,o.y+dy))});renderAll()}
+function duplicate(){if(!selected.size)return;snap();const copies=[...selected].map(i=>({...map.objects[i],x:Math.min(map.width-1,map.objects[i].x+1),y:Math.min(map.height-1,map.objects[i].y+1)}));const start=map.objects.length;map.objects.push(...copies);selected=new Set(copies.map((_,i)=>start+i));renderAll()}
+function copy(){clipboard=[...selected].map(i=>({...map.objects[i]}));if(clipboard.length)toast('Скопировано: '+clipboard.length)}
+function paste(){if(!clipboard.length)return;snap();const minX=Math.min(...clipboard.map(o=>o.x)),minY=Math.min(...clipboard.map(o=>o.y)),sx=Math.max(0,Math.min(map.width-1-minX,2)),sy=Math.max(0,Math.min(map.height-1-minY,2));const start=map.objects.length;clipboard.forEach(o=>map.objects.push({...o,x:o.x+sx,y:o.y+sy}));selected=new Set(clipboard.map((_,i)=>start+i));renderAll()}
+function deleteSelected(){if(!selected.size)return;snap();map.objects=map.objects.filter((o,i)=>!selected.has(i));selected.clear();renderAll()}
+function onDown(e){if(preview)return;canvas.setPointerCapture(e.pointerId);const p=cellAt(e);if(space||e.button===1){action={kind:'pan',last:{x:e.clientX,y:e.clientY}};return}if(e.button===2){snap();erase(p.x,p.y);action={kind:'erase'};renderAll();return}if(e.button!==0)return;
+ if(tool==='paint'){snap();place(p.x,p.y);action={kind:'paint',last:p};renderAll();return}
+ if(tool==='erase'){snap();erase(p.x,p.y);action={kind:'erase',last:p};renderAll();return}
+ if(tool==='rect'){snap();action={kind:'rect',start:p,current:p};draw();return}
+ const i=objectAt(p.x,p.y);
+ if(i>=0){if(e.shiftKey){if(selected.has(i))selected.delete(i);else selected.add(i)}else if(!selected.has(i)){selected.clear();selected.add(i)}if(selected.size){snap();action={kind:'move',start:p,origin:[...selected].map(k=>({...map.objects[k],index:k}))}}}
+ else{if(!e.shiftKey)selected.clear();action={kind:'marquee',start:p,current:p,add:e.shiftKey,base:new Set(selected)}}
+ panels();draw()
+}
+function onMove(e){const p=cellAt(e);$('coords').textContent='X: '+p.x+' Y: '+p.y;if(!action)return;
+ if(action.kind==='pan'){offsetX+=e.clientX-action.last.x;offsetY+=e.clientY-action.last.y;action.last={x:e.clientX,y:e.clientY};draw();return}
+ if(action.kind==='paint'){if(validCell(p.x,p.y)){place(p.x,p.y);action.last=p;renderAll()}return}
+ if(action.kind==='erase'){erase(p.x,p.y);renderAll();return}
+ if(action.kind==='rect'||action.kind==='marquee'){action.current=p;draw();return}
+ if(action.kind==='move'){const dx=p.x-action.start.x,dy=p.y-action.start.y;action.origin.forEach(o=>{map.objects[o.index].x=Math.max(0,Math.min(map.width-1,o.x+dx));map.objects[o.index].y=Math.max(0,Math.min(map.height-1,o.y+dy))});draw();panels()}
+}
+function onUp(){if(!action)return;const a=action;if(a.kind==='rect'){applyRect(a.start,a.current)}else if(a.kind==='marquee'){const x1=Math.min(a.start.x,a.current.x),x2=Math.max(a.start.x,a.current.x),y1=Math.min(a.start.y,a.current.y),y2=Math.max(a.start.y,a.current.y);if(!a.add)selected.clear();map.objects.forEach((o,i)=>{if(o.x>=x1&&o.x<=x2&&o.y>=y1&&o.y<=y2&&visibleObj(o))selected.add(i)})}action=null;renderAll()}
+canvas.addEventListener('pointerdown',onDown);canvas.addEventListener('pointermove',onMove);canvas.addEventListener('pointerup',onUp);canvas.addEventListener('pointercancel',onUp);canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>{if(preview)return;e.preventDefault();const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,old=zoom;zoom=Math.max(.25,Math.min(3,zoom*(e.deltaY<0?1.12:.89)));offsetX=mx-(mx-offsetX)*zoom/old;offsetY=my-(my-offsetY)*zoom/old;draw();$('zoomReset').textContent=Math.round(zoom*100)+'%'},{passive:false});
+function zoomBy(f){zoom=Math.max(.25,Math.min(3,zoom*f));draw();$('zoomReset').textContent=Math.round(zoom*100)+'%'}
+function fit(){const r=canvas.getBoundingClientRect();zoom=Math.min((r.width-50)/(map.width*CELL),(r.height-50)/(map.height*CELL),1.5);offsetX=(r.width-map.width*CELL*zoom)/2;offsetY=(r.height-map.height*CELL*zoom)/2;$('zoomReset').textContent=Math.round(zoom*100)+'%';draw()}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>setType(b.dataset.type));
+$('undoBtn').onclick=undo;$('redoBtn').onclick=redo;$('zoomIn').onclick=()=>zoomBy(1.2);$('zoomOut').onclick=()=>zoomBy(.83);$('zoomReset').onclick=()=>{zoom=1;offsetX=30;offsetY=30;draw();$('zoomReset').textContent='100%'};$('fitBtn').onclick=fit;$('gridBtn').onclick=()=>{grid=!grid;$('gridBtn').textContent='Сетка '+(grid?'✓':'—');draw()};
+$('resizeBtn').onclick=()=>{const w=Math.max(20,Math.min(300,Number($('mapW').value)||100)),h=Math.max(12,Math.min(100,Number($('mapH').value)||40));snap();map.width=w;map.height=h;map.objects=map.objects.filter(o=>o.x<w&&o.y<h);selected.clear();renderAll();toast('Размер изменён')};
+$('levelName').onchange=()=>{map.name=$('levelName').value;persist()};$('sector').onchange=()=>{map.sector=$('sector').value;persist()};
+$('propX').onchange=()=>{if(selected.size!==1)return;const o=map.objects[[...selected][0]];snap();o.x=Math.max(0,Math.min(map.width-1,Number($('propX').value)||0));renderAll()};
+$('propY').onchange=()=>{if(selected.size!==1)return;const o=map.objects[[...selected][0]];snap();o.y=Math.max(0,Math.min(map.height-1,Number($('propY').value)||0));renderAll()};
+$('duplicateBtn').onclick=duplicate;$('deleteBtn').onclick=deleteSelected;
+document.querySelectorAll('[data-layer]').forEach(el=>el.onchange=()=>{visible[el.dataset.layer]=el.checked;draw()});
+document.querySelectorAll('[data-lock]').forEach(el=>el.onclick=()=>{const l=el.dataset.lock;locked[l]=!locked[l];el.textContent=locked[l]?'🔒':'🔓';toast((l==='terrain'?'Геометрия':l==='hazards'?'Опасности':l==='entities'?'Объекты':'Маркеры')+(locked[l]?' заблокированы':' разблокированы'))});
+function serialize(){return JSON.stringify({...map,cellSize:CELL},null,2)}
+function download(){const blob=new Blob([serialize()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(map.name||'oxygen-level').toLowerCase().replace(/[^a-z0-9а-яё_-]+/gi,'-')+'.json';a.click();URL.revokeObjectURL(url)}
+function persist(){try{localStorage.setItem('oxygen-level-editor-v2',serialize());return true}catch(e){toast('Не удалось сохранить: память браузера недоступна');return false}}
+$('saveBtn').onclick=()=>{if(persist())toast('Сохранено в этом браузере')};$('exportBtn').onclick=download;$('downloadBtn').onclick=download;$('importBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.objects)||!d.width||!d.height)throw Error('Неверный формат OXYGEN JSON');snap();map={version:2,name:d.name||'Импорт',sector:d.sector||'01',width:d.width,height:d.height,cellSize:CELL,objects:d.objects.filter(o=>LABEL[o.type]&&Number.isFinite(o.x)&&Number.isFinite(o.y))};selected.clear();renderAll();toast('Карта загружена')}catch(err){alert('Ошибка импорта: '+err.message)}e.target.value=''};
+$('backBtn').onclick=()=>location.href='../';
+function startPreview(){preview=true;$('canvaswrap').classList.add('preview');$('previewBar').classList.add('show');$('previewBtn').disabled=true;const spawn=map.objects.find(o=>o.type==='spawn');player={x:(spawn?spawn.x:1)*CELL,y:(spawn?spawn.y:Math.max(0,map.height-4))*CELL,vx:0,vy:0,onGround:false,dead:false};lastTime=performance.now();draw();requestAnimationFrame(previewLoop)}
+function stopPreview(){preview=false;$('canvaswrap').classList.remove('preview');$('previewBar').classList.remove('show');$('previewBtn').disabled=false;keys={};draw()}
+function restartPreview(){stopPreview();startPreview()}
+function previewLoop(t){if(!preview)return;const dt=Math.min(.033,(t-lastTime)/1000);lastTime=t;const left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,jump=keys.Space||keys.ArrowUp||keys.KeyW;player.vx=(right?190:0)-(left?190:0);if(jump&&player.onGround){player.vy=-430;player.onGround=false}player.vy=Math.min(700,player.vy+1050*dt);player.x+=player.vx*dt;player.y+=player.vy*dt;player.onGround=false;
+ const solids=map.objects.filter(o=>o.type==='ground'||o.type==='platform');for(const o of solids){const bx=o.x*CELL,by=o.y*CELL;if(player.x+20>bx&&player.x<bx+CELL&&player.y+28>by&&player.y+28-player.vy*dt<=by+8&&player.vy>=0){player.y=by-28;player.vy=0;player.onGround=true}}
+ if(player.y>map.height*CELL||player.x<0||player.x>map.width*CELL){const s=map.objects.find(o=>o.type==='spawn');player.x=(s?s.x:1)*CELL;player.y=(s?s.y:Math.max(0,map.height-4))*CELL;player.vx=player.vy=0}
+ const hit=map.objects.find(o=>['spike','saw','enemy'].includes(o.type)&&player.x+20>o.x*CELL+4&&player.x<o.x*CELL+28&&player.y+28>o.y*CELL+4&&player.y<o.y*CELL+28);if(hit){player.dead=true;player.x=(map.objects.find(o=>o.type==='spawn')?.x||1)*CELL;player.y=(map.objects.find(o=>o.type==='spawn')?.y||Math.max(0,map.height-4))*CELL;player.vx=player.vy=0;toast('Столкновение — возвращение на старт')}
+ const ex=map.objects.find(o=>o.type==='exit');if(ex&&player.x+20>ex.x*CELL&&player.x<ex.x*CELL+CELL&&player.y+28>ex.y*CELL&&player.y<ex.y*CELL+CELL)toast('ФИНИШ ДОСТИГНУТ');
+ const r=canvas.getBoundingClientRect();offsetX=Math.min(0,Math.max(r.width-map.width*CELL*zoom, r.width/2-(player.x+10)*zoom));offsetY=Math.min(0,Math.max(r.height-map.height*CELL*zoom,r.height/2-(player.y+14)*zoom));draw();requestAnimationFrame(previewLoop)}
+$('previewBtn').onclick=startPreview;$('stopPreview').onclick=stopPreview;$('restartPreview').onclick=restartPreview;
+window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;keys[e.code]=true;if(e.code==='Space'){space=true;if(preview)e.preventDefault()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){copy()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'){paste()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();duplicate()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&!preview){e.preventDefault();selected=new Set(map.objects.map((_,i)=>i));panels();draw()}else if((e.key==='Delete'||e.key==='Backspace')&&!preview){e.preventDefault();deleteSelected()}else if(!preview&&selected.size&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();moveSelection(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)}else if(e.key==='Escape'&&preview)stopPreview()});
+window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')space=false});
+window.addEventListener('blur',()=>{keys={};space=false});
+try{const saved=localStorage.getItem('oxygen-level-editor-v2')||localStorage.getItem('oxygen-level-editor-v1');if(saved){const d=JSON.parse(saved);if(Array.isArray(d.objects))map={...map,...d}}}catch(e){}
+$('mapW').value=map.width;$('mapH').value=map.height;setTool('select');renderAll();historyUI();requestAnimationFrame(fit);
+})();
+</script>
+</body></html>
