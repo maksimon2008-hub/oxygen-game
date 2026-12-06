@@ -325,6 +325,11 @@ function show_infobox() {
             -webkit-user-select: none;
             touch-action: none;
         }
+        /* Touch devices must explicitly reveal the controls; their default is hidden. */
+        html.touch-device #mobile-controls {
+            display: flex !important;
+        }
+
         /* Large, direct left/right controls replace the analogue stick. */
         #mobile-directions {
             display: flex;
