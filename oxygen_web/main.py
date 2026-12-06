@@ -5019,7 +5019,8 @@ class Game:
 
             elif self.mode == "level_result":
                 button_y = 548 if self.level_index == 2 and self.pending_next_level == 3 else 530
-                if pygame.Rect(WIDTH // 2 - 145, button_y, 290, 52).collidepoint(mouse_pos):
+                button_width = 340 if self.level_index == 10 else 290
+                if pygame.Rect(WIDTH // 2 - button_width // 2, button_y, button_width, 52).collidepoint(mouse_pos):
                     self.continue_from_level_result()
 
             elif self.mode == "paused":
