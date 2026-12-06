@@ -65,11 +65,11 @@ def smoke_build(relative_path: str, module_name: str) -> None:
             campaign_resume = int(game.save_data.get("last_level", 0))
             game.load_level(10)
             game.mode = "playing"
-            assert game.level.name == "НОВЫЙ УРОВЕНЬ"
-            assert len(game.level.spikes) == 14
-            assert len(game.level.saws) == 2
+            assert game.level.name == "ВЕРХНИЙ МИР"
+            assert len(game.level.spikes) == 0
+            assert len(game.level.saws) == 0
             assert len(game.level.checkpoints) == 1
-            assert len(game.level.drones) == 1
+            assert len(game.level.drones) == 0
             game.draw_world()
             game.draw_hud()
             game.complete_current_level()
