@@ -639,21 +639,31 @@ frameborder="1"
             window.oxygen_touch_menu = true;
         });
 
+        // Track each finger independently. This allows left and right to be
+        // pressed at the same time (and avoids one finger releasing another).
+        const directionPointers = {
+            oxygen_touch_left: new Set(),
+            oxygen_touch_right: new Set()
+        };
+        function refreshDirections() {
+            window.oxygen_touch_left = directionPointers.oxygen_touch_left.size > 0;
+            window.oxygen_touch_right = directionPointers.oxygen_touch_right.size > 0;
+            window.oxygen_touch_axis =
+                (window.oxygen_touch_right ? 1 : 0) -
+                (window.oxygen_touch_left ? 1 : 0);
+        }
         function bindDirection(button, key) {
-            const setPressed = pressed => {
-                window[key] = pressed;
-                window.oxygen_touch_axis =
-                    (window.oxygen_touch_right ? 1 : 0) -
-                    (window.oxygen_touch_left ? 1 : 0);
-            };
             button.addEventListener("pointerdown", event => {
                 event.preventDefault();
-                button.setPointerCapture(event.pointerId);
-                setPressed(true);
+                directionPointers[key].add(event.pointerId);
+                refreshDirections();
             });
-            ["pointerup", "pointercancel", "lostpointercapture"].forEach(name =>
-                button.addEventListener(name, () => setPressed(false))
-            );
+            const release = event => {
+                directionPointers[key].delete(event.pointerId);
+                refreshDirections();
+            };
+            window.addEventListener("pointerup", release);
+            window.addEventListener("pointercancel", release);
         }
         bindDirection(left, "oxygen_touch_left");
         bindDirection(right, "oxygen_touch_right");
