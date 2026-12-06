@@ -711,6 +711,59 @@ frameborder="1"
         document.addEventListener("gesturestart", event => event.preventDefault(), { passive: false });
         document.addEventListener("dblclick", event => event.preventDefault(), { passive: false });
 
+        // Xbox-style controller support through the browser Gamepad API.
+        // Button layout follows the standard Xbox mapping: A=0, X=2, Menu=9.
+        window.oxygen_pad_axis = 0;
+        window.oxygen_pad_jump = false;
+        window.oxygen_pad_jump_tap = false;
+        window.oxygen_pad_action = false;
+        window.oxygen_pad_menu = false;
+        window.oxygen_pad_up = false;
+        window.oxygen_pad_down = false;
+        window.oxygen_pad_left = false;
+        window.oxygen_pad_right = false;
+        let padPrevious = { a: false, x: false, menu: false };
+        function pollOxygenGamepad() {
+            const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+            let pad = null;
+            for (const candidate of pads) {
+                if (candidate && candidate.connected) { pad = candidate; break; }
+            }
+            if (pad) {
+                const axisX = pad.axes && pad.axes.length ? pad.axes[0] : 0;
+                const left = !!(pad.buttons[14] && pad.buttons[14].pressed) || axisX < -0.35;
+                const right = !!(pad.buttons[15] && pad.buttons[15].pressed) || axisX > 0.35;
+                const up = !!(pad.buttons[12] && pad.buttons[12].pressed) ||
+                    (pad.axes.length > 1 && pad.axes[1] < -0.55);
+                const down = !!(pad.buttons[13] && pad.buttons[13].pressed) ||
+                    (pad.axes.length > 1 && pad.axes[1] > 0.55);
+                const a = !!(pad.buttons[0] && pad.buttons[0].pressed);
+                const x = !!(pad.buttons[2] && pad.buttons[2].pressed);
+                const menuPressed = !!(pad.buttons[9] && pad.buttons[9].pressed);
+                window.oxygen_pad_axis = right === left ? 0 : (right ? 1 : -1);
+                window.oxygen_pad_jump = a;
+                window.oxygen_pad_jump_tap = window.oxygen_pad_jump_tap || (a && !padPrevious.a);
+                window.oxygen_pad_action = window.oxygen_pad_action || (x && !padPrevious.x);
+                window.oxygen_pad_menu = window.oxygen_pad_menu || (menuPressed && !padPrevious.menu);
+                window.oxygen_pad_up = up;
+                window.oxygen_pad_down = down;
+                window.oxygen_pad_left = left;
+                window.oxygen_pad_right = right;
+                padPrevious = { a, x, menu: menuPressed };
+            } else {
+                window.oxygen_pad_axis = 0;
+                window.oxygen_pad_jump = false;
+                window.oxygen_pad_up = window.oxygen_pad_down = false;
+                window.oxygen_pad_left = window.oxygen_pad_right = false;
+                padPrevious = { a: false, x: false, menu: false };
+            }
+            requestAnimationFrame(pollOxygenGamepad);
+        }
+        window.addEventListener("gamepadconnected", () => {
+            console.log("OXYGEN: gamepad connected");
+        });
+        requestAnimationFrame(pollOxygenGamepad);
+
         const prompt = document.getElementById("loader-prompt");
         if (prompt) prompt.addEventListener("click", () => {
             try {
