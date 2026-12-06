@@ -1,61 +1,53 @@
-# OXYGEN — Sector 01 architecture
+# OXYGEN — Sector 01: AWAKENING
 
 ## Design intent
 
-Sector 01 is a compact, legible district rather than a long sequence of isolated rooms. The player learns the ground route first, then discovers two parallel connections: a lower service route and an upper relay route. Both rejoin useful parts of the main path.
+Sector 01 is the campaign's opening scene. VANTA, marked as `SUBJECT 001`, wakes alone in a long-abandoned research complex. The sequence establishes the setting with a short, skippable cinematic, then hands control to the player for a quiet walk to the emergency generator.
 
-The design borrows structural principles from *The Messenger*'s Autumn Hills: clear forward movement, hazards that teach timing, a lower route that reveals a service/shop-like point of interest, and later use of a vertical traversal route to reach higher spaces. It does not reproduce the original geometry, enemies, names, or art.
+This remains a normal OXYGEN sector loaded through `Level`, with the existing `Player`, collision, camera, menu, save and sector-completion paths. `AwakeningScene` owns only the sector's cached illustration, presentation timing, localized objective and generator state.
 
-## Room graph
+## Sequence and state changes
 
 ```mermaid
-flowchart TD
-    A["A · ARRIVAL CAUSEWAY"]
-    B["B · BROKEN FLOODGATE"]
-    C["C · DRAINAGE UNDERPASS"]
-    D["D · PUMP ATRIUM"]
-    E["E · WEST RELAY WALK"]
-    F["F · SIGNAL BRIDGE"]
-    G["G · EAST FOUNDRY"]
-    H["H · LAST GATE"]
-
-    A --> B --> D --> G --> H
-    B --> C --> D
-    D -->|"pump-core stair / upper access"| E
-    E -->|"west return ramp"| A
-    D -->|"upper relay bridge"| F
-    F -->|"east descent / bypass"| H
+stateDiagram-v2
+    [*] --> Cinematic: new profile
+    [*] --> ExploreDark: intro already seen
+    Cinematic --> ExploreDark: sequence ends or player skips
+    ExploreDark --> Powering: VANTA activates generator nearby
+    Powering --> ExplorePowered: lights settle / monitor updates
+    ExplorePowered --> SectorComplete: player reaches opened airlock
 ```
 
-## Room specification
+Skipping or finishing the intro writes the additive `awakening_seen` save field. Existing save data remains valid because the field is read with a default. Replaying the sector starts on the lab floor in darkness and keeps the generator objective.
 
-| Room | World bounds / floor | Purpose | Entry → exit |
-|---|---|---|---|
-| A · Arrival Causeway | x=0–930, floor y=475 | Safe opening, introduce the visual language, give a view of the pump landmark | Spawn → B |
-| B · Broken Floodgate | x=930–1790, floor y=475 | First meaningful route choice: jump the missing floor or deliberately drop into the service channel | A → D; optional drop to C |
-| C · Drainage Underpass | x=1100–1800, floor y=690 | Optional lower bypass beneath the broken gate; contains a reward and a short climb back to the pump district | B → stepped exit → D |
-| D · Pump Atrium | x=1790–2740, floor y=475 | The central landmark and true vertical junction; stair platforms wrap around the pump core | B/C → F or E |
-| E · West Relay Walk | x=760–2740, floor y=135–245 | Upper return path; overlooks the opening area, exposes an early hidden alcove and descends back to A | D → west ramp → A |
-| F · Signal Bridge | x=2740–3810, floor y=135 | Upper bypass across the East Foundry's floor hazard; contains a visible relay cache | D → east descent → H |
-| G · East Foundry | x=2680–3700, floor y=475 | Main-line traversal test using a moving platform and a small hazard sequence | D → H; bypassed by F |
-| H · Last Gate | x=3700–4850, floor y=475 | Final landing zone and exit; optional beacon mast leads to the last secret | G/F → exit |
+## World layout
 
-## Why the climbs exist
+| Element | World position | Purpose |
+|---|---:|---|
+| Capsule | x=500, y=220 | Holds VANTA during the introduction; carries the required subject label |
+| Spawn | x=620, floor y=548 | Safe player handoff after the wake-up |
+| Generator | x=2680 | Required interaction that restores power |
+| Status monitor | x=2492 | Shows `AWAKENING COMPLETE` after power is stable |
+| Airlock | x=3492 | Opens after generator activation and uses normal sector progression |
 
-1. **Drainage exit (y=690 to y=450):** gets the player back onto the main route after the lower underpass. It is a short stepped transition, not a vertical dead end.
-2. **Pump stair (y=475 to y=135):** reaches the upper junction. From there the player can return west to the opening district or take the east bridge to bypass the Foundry.
-3. **West return ramp (y=160 to y=475):** closes the upper loop back into the Arrival Causeway and lets the player approach the first obstacle from above.
-4. **East bridge descent (y=135 to y=475):** returns the player to the final district beyond the Foundry hazard.
-5. **Beacon mast (y=475 to y=100):** optional end-area climb whose purpose is a discoverable signal-vault secret and a final overlook.
+The sector has one continuous floor, no combat groups, pickups, hazards, moving platforms or jumping routes. `walk_only` disables jump abilities here without changing their behavior in other sectors. VANTA is used for this sector even if a different operative is selected for later play; the saved selection itself is not overwritten.
 
-## Research notes
+## Rendering and performance
 
-Autumn Hills begins with a readable forward route and increasingly varied hazards. The walkthrough describes a lower descent to the first Shop Portal, which also functions as a checkpoint; the portal provides the Climbing Claws, after which the level uses climbable walls and more complex vertical sections. Later areas add underwater passages, additional shop/checkpoint moments, moving and swinging platforms, and a Power Seal detour. The reusable lesson is that the vertical traversal changes what routes are available and ties into a reward, bypass, or new connection—not simply that the map is tall.
+`AwakeningScene` rasterizes static room art once at sector load into a cached world surface. It includes ribbed concrete, broad moss growth, roots, water, broken CRTs, workbenches, spare capsules, cable runs, the generator and the airlock. Dynamic drawing is limited to the player, capsule glass and cracks, glass shards, indicators, dust, monitor status, a full-screen darkness tint and cached radial lights.
 
-## Implementation constraints
+The first lighting state uses a deep cool-green tint with a local red emergency light. Generator activation ramps light intensity over 2.7 seconds. Cached radial gradients illuminate ceiling lamps and the generator; one lamp stays dead and another flickers. Contact and cast shadows remain baked into the background, with a small number of light-direction details drawn per frame. The browser build uses fewer dust particles and smaller light textures.
 
-- Use OXYGEN's existing Level, Platform, MovingPlatform, camera, collision, checkpoint, secret, and exit systems.
-- Keep the first 16 coin entries and the first four secret entries stable in save-index order where possible.
-- Only common mechanics are required for the main route: ordinary jumps, the existing wall-jump-enabled sector flag, and the existing moving-platform support.
-- No new unlock requirement, switch, key, or interaction system is introduced.
-- The route graph and the platform graph are both tested; a nearby but unreachable ledge does not count as a valid secret.
+## Controls
+
+- `A / D` or arrows: walk.
+- Any key, click, mobile `SKIP` button, or controller action: skip the intro.
+- `E` or Enter near the generator: restore power.
+- Mobile `USE` button or controller action: activate the generator.
+- `ESC`: pause after the intro.
+
+## Build and verification
+
+The native and WebAssembly game entry points keep identical level-one data. Both import the shared `awakening.py` scene module; the web packaging workflow places that module beside `main.py`. The root `index.html` routes the existing mobile action button to `SKIP` or `USE` when Sector 01 needs it.
+
+`tests/test_sector01_map.py` protects the two level definitions, non-combat layout, scene hooks, lighting, localization and mobile action bridge. `tests/smoke_sector01.py` runs the intro, skip, generator, light-up, monitor and airlock flow in both Pygame builds with a temporary save file.

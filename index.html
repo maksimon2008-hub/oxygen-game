@@ -631,6 +631,7 @@ frameborder="1"
         window.oxygen_touch_jump_held = false;
         window.oxygen_touch_fire = false;
         window.oxygen_touch_dash = false;
+        window.oxygen_touch_interact = false;
         window.oxygen_touch_menu = false;
         // Queue taps instead of relying on a short click/hold that the
         // Python game loop could miss on a high-latency mobile frame.
@@ -678,7 +679,9 @@ frameborder="1"
                     button.setPointerCapture(event.pointerId);
                 } else {
                     button.setPointerCapture(event.pointerId);
-                    if (button.getAttribute("data-action") === "dash") {
+                    if (button.getAttribute("data-action") === "interact") {
+                        window.oxygen_touch_interact = true;
+                    } else if (button.getAttribute("data-action") === "dash") {
                         window.oxygen_touch_dash = true;
                     } else {
                         window.oxygen_touch_fire = true;
