@@ -4979,8 +4979,8 @@ class Game:
 
             elif self.mode == "level_select":
                 for i in range(len(LEVELS)):
-                    col, row = i // 5, i % 5
-                    rect = pygame.Rect(190 + col * 390, 190 + row * 62, 350, 48)
+                    col, row = i % 3, i // 3
+                    rect = pygame.Rect(45 + col * 350, 180 + row * 62, 320, 48)
                     if rect.collidepoint(mouse_pos):
                         self.start_selected_level(i)
                         break
