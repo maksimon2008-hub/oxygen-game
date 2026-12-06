@@ -17,6 +17,7 @@ def load_module(path: Path, module_name: str):
     sys.path.insert(0, str(path.parent))
     sys.modules.pop("autumn_hills", None)
     sys.modules.pop("awakening", None)
+    sys.modules.pop("continuation", None)
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Cannot load OXYGEN module: {path}")
