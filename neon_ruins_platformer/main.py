@@ -3915,10 +3915,15 @@ class Game:
             else:
                 self.complete_current_level()
 
-        # Smooth camera.
-        target = self.player.x - WIDTH * 0.39
-        target = max(0.0, min(target, self.level.width - WIDTH))
-        self.camera_x += (target - self.camera_x) * min(1.0, dt * 6.5)
+        # Sector 01's awakening scene owns its horizontal camera follow so
+        # the cinematic pan and the exploration camera never fight each other.
+        if self.is_awakening_sector():
+            self.camera_x = self.awakening_scene.camera_x
+        else:
+            # Smooth camera for the remaining campaign sectors.
+            target = self.player.x - WIDTH * 0.39
+            target = max(0.0, min(target, self.level.width - WIDTH))
+            self.camera_x += (target - self.camera_x) * min(1.0, dt * 6.5)
 
         # Sector 01 uses a vertical dead-zone camera; all other sectors keep their original framing.
         if self.level_index == 0:
