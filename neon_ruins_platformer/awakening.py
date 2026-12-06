@@ -128,7 +128,18 @@ class AwakeningScene:
                 self.power = 1.0
                 self.message_timer = 5.0
                 return "generator_online"
+
+        # Once VANTA is free to explore, keep him framed with a smooth
+        # horizontal follow camera. The intro's deliberate cinematic pan
+        # remains untouched.
+        if self.stage in ("explore", "powering", "powered"):
+            target_x = self.player_camera_target(player)
+            self.camera_x += (target_x - self.camera_x) * min(1.0, dt * 6.5)
         return None
+
+    def player_camera_target(self, player) -> float:
+        max_camera = max(0.0, self.WORLD_WIDTH - self.width)
+        return max(0.0, min(player.x - self.width * 0.39, max_camera))
 
     def draw(self, screen: pygame.Surface, player, camera_x: float, now: float,
              font_xs: pygame.font.Font, font_s: pygame.font.Font,
