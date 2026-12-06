@@ -4975,6 +4975,8 @@ class Game:
         mobile_jump_held = False
         mobile_menu = False
         mobile_axis = 0.0
+        pad_action = False
+        pad_jump_held = False
         # Desktop builds never touch the browser bridge. On web, poll only the
         # live touch values each frame; DOM lookups/style writes happen once
         # when the mode or selected operative actually changes.
@@ -4983,14 +4985,38 @@ class Game:
                 browser_window = self.browser_window
                 # Digital left/right buttons are converted to the same -1..1
                 # movement axis used by the player on keyboard and analogue input.
+                pad_axis = float(browser_window.oxygen_pad_axis)
+                pad_jump_held = bool(browser_window.oxygen_pad_jump)
                 mobile_left = bool(browser_window.oxygen_touch_left)
                 mobile_right = bool(browser_window.oxygen_touch_right)
                 mobile_axis = float(int(mobile_right) - int(mobile_left))
+                if abs(pad_axis) > abs(mobile_axis):
+                    mobile_axis = pad_axis
                 # Jump/menu are queued in JavaScript until this frame consumes them,
                 # so a quick tap cannot disappear between two game frames.
-                mobile_jump = bool(browser_window.oxygen_touch_jump)
-                mobile_jump_held = bool(browser_window.oxygen_touch_jump_held)
-                mobile_menu = bool(browser_window.oxygen_touch_menu)
+                mobile_jump = bool(browser_window.oxygen_touch_jump) or bool(browser_window.oxygen_pad_jump_tap)
+                browser_window.oxygen_pad_jump_tap = False
+                mobile_jump_held = pad_jump_held or bool(browser_window.oxygen_touch_jump_held)
+                mobile_menu = bool(browser_window.oxygen_touch_menu) or bool(browser_window.oxygen_pad_menu)
+                browser_window.oxygen_pad_menu = False
+                pad_action = bool(browser_window.oxygen_pad_action)
+                browser_window.oxygen_pad_action = False
+                # D-pad and stick also navigate menus; only send key presses on the rising edge.
+                nav = {
+                    "up": bool(browser_window.oxygen_pad_up),
+                    "down": bool(browser_window.oxygen_pad_down),
+                    "left": bool(browser_window.oxygen_pad_left),
+                    "right": bool(browser_window.oxygen_pad_right),
+                }
+                previous = getattr(self, "_pad_nav_previous", {})
+                for direction, pressed in nav.items():
+                    if pressed and not previous.get(direction, False):
+                        key = {"up": pygame.K_UP, "down": pygame.K_DOWN,
+                               "left": pygame.K_LEFT, "right": pygame.K_RIGHT}[direction]
+                        pygame.event.post(pygame.event.Event(
+                            pygame.KEYDOWN, key=key, mod=0, unicode=""
+                        ))
+                self._pad_nav_previous = nav
                 if mobile_jump:
                     browser_window.oxygen_touch_jump = False
                 if mobile_menu:
@@ -5027,6 +5053,21 @@ class Game:
                 mobile_menu = False
                 mobile_dash = False
                 mobile_fire = False
+        # X triggers the selected operative's special action.
+        if pad_action:
+            if self.mode == "playing":
+                if self.player.character_id == "runner":
+                    self.process_dash_event()
+                elif self.player.character_id != "jumper":
+                    self.fire_player_shot()
+            elif self.mode == "safehouse":
+                if self.player.character_id == "runner":
+                    old_dash = self.player.dash_time
+                    self.player.begin_dash(self.particles)
+                    if self.player.dash_time > old_dash:
+                        self.play_sfx("dash")
+                elif self.player.character_id != "jumper":
+                    self.fire_player_shot()
         self.player.mobile_axis = max(-1.0, min(1.0, mobile_axis))
         self.player.mobile_jump = mobile_jump
         self.player.mobile_jump_held = mobile_jump_held
