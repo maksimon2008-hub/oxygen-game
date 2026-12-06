@@ -12,17 +12,63 @@
 .workspace{display:flex;flex-direction:column;min-width:0;min-height:0}.toolbar{height:40px;display:flex;align-items:center;gap:5px;padding:0 8px;background:#0a131d;border-bottom:1px solid var(--line);flex:none}.toolbar button{padding:5px 8px;font-size:11px}.sep{height:18px;width:1px;background:var(--line);margin:0 3px}.status{margin-left:auto;color:var(--muted);font:10px ui-monospace,monospace}.canvaswrap{position:relative;flex:1;min-height:0;overflow:hidden;background:#050a10}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.footer{height:25px;display:flex;align-items:center;gap:13px;padding:0 9px;background:#09111a;border-top:1px solid var(--line);color:var(--muted);font:9px ui-monospace,monospace}.primary{border-color:#6b9f4d;color:var(--acid)}.danger{color:#ff8585}.object-list{display:flex;flex-direction:column;gap:4px}.object-row{display:flex;align-items:center;justify-content:space-between;padding:5px 6px;background:#0a141e;border:1px solid #1b2b38;border-radius:3px;font-size:10px}.object-row small{color:var(--muted);font-family:ui-monospace,monospace}.layer-row{display:flex;align-items:center;gap:6px;padding:5px 3px;color:var(--muted);font-size:10px}.layer-row input{accent-color:var(--acid)}.layer-row button{padding:2px 5px;font-size:9px;margin-left:auto}.canvaswrap.preview canvas{cursor:default}#toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#16251b;border:1px solid #527b3e;color:var(--acid);padding:7px 11px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}#previewBar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:6px 9px;background:#101d29eF;border:1px solid var(--cyan);border-radius:4px;z-index:5;font-size:10px}#previewBar button{padding:4px 8px}#previewBar.show{display:flex}
 @media(max-width:850px){.layout{grid-template-columns:145px minmax(0,1fr)}.right{display:none}.side{padding:7px}.tool{font-size:10px}}
 @media(max-width:560px){.layout{grid-template-columns:108px minmax(0,1fr)}.tools{grid-template-columns:1fr}.side{padding:5px}.tool{min-height:29px;padding:4px;font-size:10px}.toolbar{gap:2px;padding:0 3px}.toolbar button{padding:4px 5px;font-size:9px}.logo{font-size:13px}.sub{display:none}.top{gap:5px;padding:0 6px}.footer{gap:6px;font-size:8px}}
+
+/* Mobile editor: panels become slide-in drawers and the canvas owns the screen. */
+.mobile-panel-btn{display:none}
+#previewTouchControls{display:none}
+@media(max-width:760px){
+ html,body{height:100%;height:100dvh}
+ .top{height:46px;padding:0 7px;gap:5px}
+ .logo{font-size:13px;letter-spacing:.13em}
+ .sub{display:none}
+ .top button{font-size:10px;padding:6px 7px}
+ .mobile-panel-btn{display:inline-flex}
+ .layout{display:block;height:calc(100% - 46px);height:calc(100dvh - 46px)}
+ .workspace{height:100%;width:100%}
+ .side{display:none;position:fixed;z-index:40;top:52px;bottom:8px;width:min(86vw,330px);padding:10px;overflow:auto;box-shadow:0 10px 40px #000b;border:1px solid var(--line);border-radius:7px}
+ .side.left{left:6px;border-right:1px solid var(--line)}
+ .side.right{right:6px;border-left:1px solid var(--line)}
+ .side.mobile-open{display:block}
+ .tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .tool{min-height:42px;font-size:12px;padding:7px}
+ .toolbar{height:44px;overflow-x:auto;overflow-y:hidden;gap:5px;padding:0 6px;scrollbar-width:none}
+ .toolbar::-webkit-scrollbar{display:none}
+ .toolbar button{font-size:11px;padding:7px 9px;min-height:32px}
+ .status{display:none}
+ .canvaswrap{min-height:0}
+ .footer{height:22px;gap:8px;padding:0 6px;font-size:8px;white-space:nowrap;overflow:hidden}
+ #previewBar{top:6px;gap:5px;padding:5px;font-size:9px;max-width:96%;white-space:nowrap}
+ #previewBar span{display:none}
+ #previewTouchControls{position:absolute;z-index:8;left:0;right:0;bottom:12px;display:none;justify-content:space-between;align-items:end;padding:0 12px;pointer-events:none}
+ .canvaswrap.preview #previewTouchControls{display:flex}
+ #previewTouchControls button{pointer-events:auto;min-width:58px;height:54px;border:1px solid #a5ff6390;background:#091522dd;color:var(--acid);font-weight:900;touch-action:none}
+ #previewTouchControls button[data-preview-key="Space"]{min-width:94px;border-radius:28px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .top{height:44px}
+ .layout{height:calc(100% - 44px);height:calc(100dvh - 44px)}
+ .toolbar{height:48px}
+ .footer{height:21px}
+ .side{top:50px;bottom:6px}
+}
+@media(max-height:430px) and (orientation:landscape) and (max-width:950px){
+ .top{height:38px}
+ .layout{height:calc(100% - 38px)}
+ .toolbar{height:36px}
+ .side{top:43px;bottom:4px}
+ .tool{min-height:34px}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="logo">OXYGEN</div><div class="sub">LEVEL EDITOR / GEOMETRY MODE</div><div class="spacer"></div><button id="backBtn">В игру</button><button id="saveBtn" class="primary">Сохранить</button><button id="exportBtn" class="primary">Экспорт</button></header>
+<header class="top"><div class="logo">OXYGEN</div><div class="sub">LEVEL EDITOR / GEOMETRY MODE</div><button id="blocksBtn" class="mobile-panel-btn">Блоки</button><button id="propsBtn" class="mobile-panel-btn">Свойства</button><div class="spacer"></div><button id="backBtn">В игру</button><button id="saveBtn" class="primary">Сохранить</button><button id="exportBtn" class="primary">Экспорт</button></header>
 <div class="layout">
 <aside class="side left">
 <section class="group"><div class="heading">РЕЖИМ</div><div class="tools" id="tools">
 <button class="tool active" data-tool="select"><span class="swatch">↖</span>Выбор</button>
 <button class="tool" data-tool="paint"><span class="swatch">✎</span>Кисть</button>
 <button class="tool" data-tool="rect"><span class="swatch">▧</span>Область</button>
-<button class="tool" data-tool="erase"><span class="swatch">⌫</span>Ластик</button>
+<button class="tool" data-tool="erase"><span class="swatch">⌫</span>Ластик</button>\n<button class="tool" data-tool="pan"><span class="swatch">✋</span>Камера</button>
 </div></section>
 <section class="group"><div class="heading">БЛОКИ</div><div class="tools" id="palette">
 <button class="tool active" data-type="ground"><span class="swatch" style="background:#536a72"></span>Земля</button>
@@ -50,7 +96,7 @@
 </aside>
 <main class="workspace">
 <div class="toolbar"><button id="undoBtn" title="Ctrl+Z">↶</button><button id="redoBtn" title="Ctrl+Y">↷</button><span class="sep"></span><button id="zoomOut">−</button><button id="zoomReset">100%</button><button id="zoomIn">+</button><span class="sep"></span><button id="gridBtn">Сетка ✓</button><button id="fitBtn">Вписать</button><span class="sep"></span><button id="previewBtn" class="primary">▶ Тест</button><div class="status" id="coords">X: — Y: —</div></div>
-<div class="canvaswrap" id="canvaswrap"><canvas id="map"></canvas><div id="previewBar"><b>ТЕСТ УРОВНЯ</b><span>← → двигаться · Space прыгать</span><button id="restartPreview">Сначала</button><button id="stopPreview">В редактор</button></div><div id="toast"></div></div>
+<div class="canvaswrap" id="canvaswrap"><canvas id="map"></canvas><div id="previewBar"><b>ТЕСТ УРОВНЯ</b><span>← → двигаться · Space прыгать</span><button id="restartPreview">Сначала</button><button id="stopPreview">В редактор</button></div><div id="previewTouchControls"><button data-preview-key="ArrowLeft">◀</button><button data-preview-key="ArrowRight">▶</button><button data-preview-key="Space">ПРЫЖОК</button></div><div id="toast"></div></div>
 <div class="footer"><span id="sizeLabel">100 × 40</span><span id="countLabel">БЛОКОВ: 0</span><span>GRID: 32</span><span id="selectionLabel">ВЫБРАНО: 0</span><span style="margin-left:auto">OXYGEN // EDITOR</span></div>
 </main>
 <aside class="side right">
@@ -81,7 +127,7 @@ function historyUI(){$('undoBtn').disabled=!history.length;$('redoBtn').disabled
 function restore(s){map=JSON.parse(s);selected.clear();renderAll()}
 function undo(){if(!history.length)return;future.push(JSON.stringify(map));restore(history.pop());historyUI()}
 function redo(){if(!future.length)return;history.push(JSON.stringify(map));restore(future.pop());historyUI()}
-function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));canvas.style.cursor=t==='select'?'default':t==='erase'?'not-allowed':'crosshair'}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));canvas.style.cursor=t==='select'?'default':t==='pan'?'grab':t==='erase'?'not-allowed':'crosshair'}
 function setType(t){type=t;setTool('paint');document.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===t))}
 function visibleObj(o){return visible[layerOf(o)]}
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);draw()}
@@ -122,7 +168,7 @@ function duplicate(){if(!selected.size)return;snap();const copies=[...selected].
 function copy(){clipboard=[...selected].map(i=>({...map.objects[i]}));if(clipboard.length)toast('Скопировано: '+clipboard.length)}
 function paste(){if(!clipboard.length)return;snap();const minX=Math.min(...clipboard.map(o=>o.x)),minY=Math.min(...clipboard.map(o=>o.y)),sx=Math.max(0,Math.min(map.width-1-minX,2)),sy=Math.max(0,Math.min(map.height-1-minY,2));const start=map.objects.length;clipboard.forEach(o=>map.objects.push({...o,x:o.x+sx,y:o.y+sy}));selected=new Set(clipboard.map((_,i)=>start+i));renderAll()}
 function deleteSelected(){if(!selected.size)return;snap();map.objects=map.objects.filter((o,i)=>!selected.has(i));selected.clear();renderAll()}
-function onDown(e){if(preview)return;canvas.setPointerCapture(e.pointerId);const p=cellAt(e);if(space||e.button===1){action={kind:'pan',last:{x:e.clientX,y:e.clientY}};return}if(e.button===2){snap();erase(p.x,p.y);action={kind:'erase'};renderAll();return}if(e.button!==0)return;
+function onDown(e){if(preview)return;canvas.setPointerCapture(e.pointerId);const p=cellAt(e);if(space||e.button===1||tool==='pan'){action={kind:'pan',last:{x:e.clientX,y:e.clientY}};return}if(e.button===2){snap();erase(p.x,p.y);action={kind:'erase'};renderAll();return}if(e.button!==0)return;
  if(tool==='paint'){snap();place(p.x,p.y);action={kind:'paint',last:p};renderAll();return}
  if(tool==='erase'){snap();erase(p.x,p.y);action={kind:'erase',last:p};renderAll();return}
  if(tool==='rect'){snap();action={kind:'rect',start:p,current:p};draw();return}
@@ -140,6 +186,10 @@ function onMove(e){const p=cellAt(e);$('coords').textContent='X: '+p.x+' Y: '+p.
 }
 function onUp(){if(!action)return;const a=action;if(a.kind==='rect'){applyRect(a.start,a.current)}else if(a.kind==='marquee'){const x1=Math.min(a.start.x,a.current.x),x2=Math.max(a.start.x,a.current.x),y1=Math.min(a.start.y,a.current.y),y2=Math.max(a.start.y,a.current.y);if(!a.add)selected.clear();map.objects.forEach((o,i)=>{if(o.x>=x1&&o.x<=x2&&o.y>=y1&&o.y<=y2&&visibleObj(o))selected.add(i)})}action=null;renderAll()}
 canvas.addEventListener('pointerdown',onDown);canvas.addEventListener('pointermove',onMove);canvas.addEventListener('pointerup',onUp);canvas.addEventListener('pointercancel',onUp);canvas.addEventListener('contextmenu',e=>e.preventDefault());
+let pinchState=null;
+canvas.addEventListener('touchstart',e=>{if(e.touches.length===2&&!preview){e.preventDefault();action=null;const r=canvas.getBoundingClientRect(),a=e.touches[0],b=e.touches[1],mx=(a.clientX+b.clientX)/2-r.left,my=(a.clientY+b.clientY)/2-r.top;pinchState={distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),zoom,worldX:(mx-offsetX)/zoom,worldY:(my-offsetY)/zoom,mx,my};}},{passive:false});
+canvas.addEventListener('touchmove',e=>{if(!pinchState||e.touches.length!==2)return;e.preventDefault();const a=e.touches[0],b=e.touches[1],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r=canvas.getBoundingClientRect(),mx=(a.clientX+b.clientX)/2-r.left,my=(a.clientY+b.clientY)/2-r.top;zoom=Math.max(.25,Math.min(3,pinchState.zoom*d/pinchState.distance));offsetX=mx-pinchState.worldX*zoom;offsetY=my-pinchState.worldY*zoom;$('zoomReset').textContent=Math.round(zoom*100)+'%';draw();},{passive:false});
+['touchend','touchcancel'].forEach(n=>canvas.addEventListener(n,e=>{if(e.touches.length<2)pinchState=null;}));
 canvas.addEventListener('wheel',e=>{if(preview)return;e.preventDefault();const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,old=zoom;zoom=Math.max(.25,Math.min(3,zoom*(e.deltaY<0?1.12:.89)));offsetX=mx-(mx-offsetX)*zoom/old;offsetY=my-(my-offsetY)*zoom/old;draw();$('zoomReset').textContent=Math.round(zoom*100)+'%'},{passive:false});
 function zoomBy(f){zoom=Math.max(.25,Math.min(3,zoom*f));draw();$('zoomReset').textContent=Math.round(zoom*100)+'%'}
 function fit(){const r=canvas.getBoundingClientRect();zoom=Math.min((r.width-50)/(map.width*CELL),(r.height-50)/(map.height*CELL),1.5);offsetX=(r.width-map.width*CELL*zoom)/2;offsetY=(r.height-map.height*CELL*zoom)/2;$('zoomReset').textContent=Math.round(zoom*100)+'%';draw()}
@@ -157,7 +207,7 @@ function download(){const blob=new Blob([serialize()],{type:'application/json'})
 function persist(){try{localStorage.setItem('oxygen-level-editor-v2',serialize());return true}catch(e){toast('Не удалось сохранить: память браузера недоступна');return false}}
 $('saveBtn').onclick=()=>{if(persist())toast('Сохранено в этом браузере')};$('exportBtn').onclick=download;$('downloadBtn').onclick=download;$('importBtn').onclick=()=>$('fileInput').click();
 $('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.objects)||!d.width||!d.height)throw Error('Неверный формат OXYGEN JSON');snap();map={version:2,name:d.name||'Импорт',sector:d.sector||'01',width:d.width,height:d.height,cellSize:CELL,objects:d.objects.filter(o=>LABEL[o.type]&&Number.isFinite(o.x)&&Number.isFinite(o.y))};selected.clear();renderAll();toast('Карта загружена')}catch(err){alert('Ошибка импорта: '+err.message)}e.target.value=''};
-$('backBtn').onclick=()=>location.href='../';
+$('backBtn').onclick=()=>location.href='../';\nfunction closeMobilePanels(){document.querySelectorAll('.side').forEach(p=>p.classList.remove('mobile-open'))}\n$('blocksBtn').onclick=()=>{$('.left').classList.toggle('mobile-open');$('.right').classList.remove('mobile-open')};$('propsBtn').onclick=()=>{$('.right').classList.toggle('mobile-open');$('.left').classList.remove('mobile-open')};document.querySelectorAll('.side button').forEach(b=>b.addEventListener('click',()=>{if(matchMedia('(max-width:760px)').matches&&b.dataset.type)closeMobilePanels()}));
 function startPreview(){preview=true;$('canvaswrap').classList.add('preview');$('previewBar').classList.add('show');$('previewBtn').disabled=true;const spawn=map.objects.find(o=>o.type==='spawn');player={x:(spawn?spawn.x:1)*CELL,y:(spawn?spawn.y:Math.max(0,map.height-4))*CELL,vx:0,vy:0,onGround:false,dead:false};lastTime=performance.now();draw();requestAnimationFrame(previewLoop)}
 function stopPreview(){preview=false;$('canvaswrap').classList.remove('preview');$('previewBar').classList.remove('show');$('previewBtn').disabled=false;keys={};draw()}
 function restartPreview(){stopPreview();startPreview()}
@@ -168,6 +218,7 @@ function previewLoop(t){if(!preview)return;const dt=Math.min(.033,(t-lastTime)/1
  const ex=map.objects.find(o=>o.type==='exit');if(ex&&player.x+20>ex.x*CELL&&player.x<ex.x*CELL+CELL&&player.y+28>ex.y*CELL&&player.y<ex.y*CELL+CELL)toast('ФИНИШ ДОСТИГНУТ');
  const r=canvas.getBoundingClientRect();offsetX=Math.min(0,Math.max(r.width-map.width*CELL*zoom, r.width/2-(player.x+10)*zoom));offsetY=Math.min(0,Math.max(r.height-map.height*CELL*zoom,r.height/2-(player.y+14)*zoom));draw();requestAnimationFrame(previewLoop)}
 $('previewBtn').onclick=startPreview;$('stopPreview').onclick=stopPreview;$('restartPreview').onclick=restartPreview;
+document.querySelectorAll('[data-preview-key]').forEach(b=>{const k=b.dataset.previewKey;const down=e=>{e.preventDefault();keys[k]=true};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,up));});
 window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;keys[e.code]=true;if(e.code==='Space'){space=true;if(preview)e.preventDefault()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){copy()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'){paste()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();duplicate()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&!preview){e.preventDefault();selected=new Set(map.objects.map((_,i)=>i));panels();draw()}else if((e.key==='Delete'||e.key==='Backspace')&&!preview){e.preventDefault();deleteSelected()}else if(!preview&&selected.size&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();moveSelection(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)}else if(e.key==='Escape'&&preview)stopPreview()});
 window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')space=false});
 window.addEventListener('blur',()=>{keys={};space=false});
