@@ -3688,6 +3688,10 @@ class Game:
                 "score": int(self.score)}
 
     def continue_from_level_result(self) -> None:
+        if self.level_index == 10:
+            self.mode = "level_select"
+            self.level_select_selection = 10
+            return
         if self.pending_next_level is not None:
             # This is the one intentional path that bypasses character selection:
             # the player is continuing the same uninterrupted campaign run.
@@ -7766,7 +7770,7 @@ class Game:
         safe_index = min(self.level_select_selection, len(THEMES) - 1)
         theme = THEMES[safe_index]
         self.draw_background(theme, safe_index)
-        draw_text(self.screen, self.font_xs, "CLEAR A SECTOR TO OPEN THE NEXT",
+        draw_text(self.screen, self.font_xs, "CLEAR A SECTOR TO OPEN THE NEXT  //  TEST MAP 11 ALWAYS AVAILABLE",
                   theme["accent"], (WIDTH // 2, 78), center=True, shadow=False)
         draw_text(self.screen, self.font_l, "LEVEL SELECT", WHITE,
                   (WIDTH // 2, 118), center=True)
