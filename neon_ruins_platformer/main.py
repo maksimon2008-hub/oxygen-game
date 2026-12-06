@@ -1993,8 +1993,9 @@ class Game:
         defaults["unlocked_levels"] = max(1, min(len(LEVELS), safe_int(defaults.get("unlocked_levels", 1), 1)))
         if defaults.get("boss_cleared"):
             defaults["unlocked_levels"] = max(defaults["unlocked_levels"], 6)
-        defaults["speed_level"] = max(0, min(3, safe_int(defaults.get("speed_level", 0))))
-        defaults["strength_level"] = max(0, min(2, safe_int(defaults.get("strength_level", 0))))
+        # Retire legacy permanent stat upgrades; all runners use baseline stats.
+        defaults["speed_level"] = 0
+        defaults["strength_level"] = 0
         defaults["boss_cleared"] = bool(defaults.get("boss_cleared", False))
         defaults["unlocked_flyer"] = bool(defaults.get("unlocked_flyer", False) or defaults["boss_cleared"])
         raw_coins = defaults.get("collected_coins", [])
@@ -3077,16 +3078,14 @@ class Game:
     def draw_personnel(self) -> None:
         self.draw_background(THEMES[1], 1)
         draw_text(self.screen, self.font_l, "PERSONNEL", WHITE, (WIDTH // 2, 83), center=True)
-        draw_text(self.screen, self.font_xs, "RUNNERS // SKILLS // FIELD TRAINING",
+        draw_text(self.screen, self.font_xs, "SELECT YOUR OPERATIVE",
                   CYAN, (WIDTH // 2, 125), center=True, shadow=False)
         choices = [
             ("CHARACTER ROSTER", "Choose one of the four playable runners."),
-            ("SKILL TREE", "Permanent campaign-wide passive upgrades."),
-            ("FIELD TRAINING", "Upgrade run speed and stomp strength."),
             ("BACK TO MENU", "Return to the main console."),
         ]
         for i, (title, desc) in enumerate(choices):
-            rect = pygame.Rect(235, 165 + i * 91, 630, 72)
+            rect = pygame.Rect(235, 220 + i * 112, 630, 82)
             selected = i == self.personnel_selection
             pygame.draw.rect(self.screen, (15, 38, 57) if selected else (8, 19, 35), rect, border_radius=10)
             pygame.draw.rect(self.screen, CYAN if selected else (52, 76, 98), rect, 2 if selected else 1, border_radius=10)
@@ -3184,20 +3183,14 @@ class Game:
 
             elif self.mode == "personnel":
                 if event.key in (pygame.K_UP, pygame.K_w):
-                    self.personnel_selection = (self.personnel_selection - 1) % 4
+                    self.personnel_selection = (self.personnel_selection - 1) % 2
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
-                    self.personnel_selection = (self.personnel_selection + 1) % 4
+                    self.personnel_selection = (self.personnel_selection + 1) % 2
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     if self.personnel_selection == 0:
                         self.character_select_selection = self.character_index
                         self.personnel_open = True
                         self.mode = "character_select"
-                    elif self.personnel_selection == 1:
-                        self.skill_selection = 0
-                        self.mode = "skills"
-                    elif self.personnel_selection == 2:
-                        self.store_selection = 0
-                        self.mode = "store"
                     else:
                         self.personnel_open = False
                         self.mode = "menu"
@@ -3417,20 +3410,14 @@ class Game:
                     self.safehouse_dialog_action()
 
             elif self.mode == "personnel":
-                for i in range(4):
-                    rect = pygame.Rect(235, 165 + i * 91, 630, 72)
+                for i in range(2):
+                    rect = pygame.Rect(235, 220 + i * 112, 630, 82)
                     if rect.collidepoint(mouse_pos):
                         self.personnel_selection = i
                         if i == 0:
                             self.character_select_selection = self.character_index
                             self.personnel_open = True
                             self.mode = "character_select"
-                        elif i == 1:
-                            self.skill_selection = 0
-                            self.mode = "skills"
-                        elif i == 2:
-                            self.store_selection = 0
-                            self.mode = "store"
                         else:
                             self.personnel_open = False
                             self.mode = "menu"
@@ -3781,7 +3768,7 @@ class Game:
                     self.player.vy = -180
                     self.make_burst(enemy.x, enemy.y, enemy_color, 8)
             elif self.player.vy > 80 and self.player.y + self.player.h - 10 < enemy.y + 7:
-                stomp_damage = 1 + self.save_data["strength_level"]
+                stomp_damage = 1
                 if "shock_stomp" in self.save_data.get("character_mods", {}).get(self.player.character_id, []):
                     stomp_damage += 1
                 enemy.hp = max(0, enemy.hp - stomp_damage)
