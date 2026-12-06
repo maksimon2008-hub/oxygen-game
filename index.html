@@ -50,7 +50,7 @@ async def custom_site():
                 zip_ref.extractall(appdir.as_posix())
     else:
         import tarfile
-        async with platform.fopen("oxygen_web.tar.gz?v=20261206-mobile-reload-fix1", "rb") as archive:
+        async with platform.fopen("oxygen_web.tar.gz?v=20261206-mobile-startup-nonblocking-1", "rb") as archive:
             tar = tarfile.open(fileobj=archive, mode="r:gz")
             tar.extractall(path=appdir.as_posix(), filter='tar')
             tar.close()
@@ -70,20 +70,15 @@ async def custom_site():
 
     # test/wait user media interaction
     if not platform.window.MM.UME:
-
-        # now that apk is mounted we have access to font cache
-        # but we need to fill __file__ that is not yet set
+        # Do not block the entire game on Safari/iOS media autoplay policy.
+        # The browser can unlock audio on the first real touch after the game
+        # is visible; gameplay itself does not require an audio gesture.
         __import__(__name__).__file__ = main
-
-        # now make a prompt
-        msg  = "Нажмите, чтобы войти в OXYGEN"
+        msg = "Нажмите, чтобы включить звук"
         platform.window.infobox.innerText = msg
-        platform.window.document.getElementById("status").innerText = "SYSTEM READY"
+        platform.window.document.getElementById("status").innerText = "SYSTEM READY // GAME STARTING"
         platform.window.document.getElementById("loader-prompt").style.display = "inline-flex"
-        print("\\n"*4, f"    * Waiting for media user engagement. {msg} *" , "\\n"*4)
-
-        while not platform.window.MM.UME:
-            await asyncio.sleep(.1)
+        print(f"Audio unlock deferred until first user interaction: {msg}")
 
     # start async top level machinery if not started and add a console in any case if requested.
     await TopLevel_async_handler.start_toplevel(platform.shell, console=window.python.config.debug)
