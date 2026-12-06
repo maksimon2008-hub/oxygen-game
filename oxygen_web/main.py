@@ -4412,7 +4412,7 @@ class Game:
     def draw_personnel(self) -> None:
         self.draw_background(THEMES[1], 1)
         draw_text(self.screen, self.font_l, "PERSONNEL", WHITE, (WIDTH // 2, 83), center=True)
-        draw_text(self.screen, self.font_xs, "RUNNERS // SKILLS // FIELD TRAINING",
+        draw_text(self.screen, self.font_xs, "SELECT YOUR OPERATIVE",
                   CYAN, (WIDTH // 2, 125), center=True, shadow=False)
         choices = [
             ("CHARACTER ROSTER", "Choose one of the four playable runners."),
@@ -4487,25 +4487,29 @@ class Game:
 
             if self.mode == "menu":
                 if event.key in (pygame.K_UP, pygame.K_w):
-                    if self.menu_selection == 9:
-                        self.menu_selection = 8
-                    elif self.menu_selection == 8:
-                        self.menu_selection = 6
+                    if self.menu_selection == 5:
+                        self.menu_selection = 4
+                    elif self.menu_selection == 4:
+                        self.menu_selection = 2
                     elif self.menu_selection >= 2:
                         self.menu_selection -= 2
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
-                    if self.menu_selection < 6:
+                    if self.menu_selection < 2:
                         self.menu_selection += 2
-                    elif self.menu_selection in (6, 7):
-                        self.menu_selection = 8
-                    elif self.menu_selection == 8:
-                        self.menu_selection = 9
+                    elif self.menu_selection in (2, 3):
+                        self.menu_selection = 4
+                    elif self.menu_selection == 4:
+                        self.menu_selection = 5
                 elif event.key in (pygame.K_LEFT, pygame.K_a):
-                    if self.menu_selection < 8 and self.menu_selection % 2:
+                    if self.menu_selection in (1, 3):
                         self.menu_selection -= 1
+                    elif self.menu_selection == 4:
+                        self.menu_selection = 2
                 elif event.key in (pygame.K_RIGHT, pygame.K_d):
-                    if self.menu_selection < 7 and self.menu_selection % 2 == 0:
+                    if self.menu_selection in (0, 2):
                         self.menu_selection += 1
+                    elif self.menu_selection == 4:
+                        self.menu_selection = 3
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     self.open_menu_item(self.menu_selection)
                 elif event.key == pygame.K_ESCAPE:
@@ -4579,9 +4583,9 @@ class Game:
 
             elif self.mode == "personnel":
                 if event.key in (pygame.K_UP, pygame.K_w):
-                    self.personnel_selection = (self.personnel_selection - 1) % 4
+                    self.personnel_selection = (self.personnel_selection - 1) % 2
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
-                    self.personnel_selection = (self.personnel_selection + 1) % 4
+                    self.personnel_selection = (self.personnel_selection + 1) % 2
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     if self.personnel_selection == 0:
                         self.character_select_selection = self.character_index
@@ -4670,14 +4674,6 @@ class Game:
                     self.achievement_scroll = max(0, self.achievement_scroll - 1)
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
                     self.achievement_scroll = min(max(0, len(ACHIEVEMENTS) - 7), self.achievement_scroll + 1)
-
-            elif self.mode == "rankings":
-                if event.key in (pygame.K_UP, pygame.K_w):
-                    self.ranking_scroll = max(0, self.ranking_scroll - 1)
-                elif event.key in (pygame.K_DOWN, pygame.K_s):
-                    self.ranking_scroll = min(max(0, len(LEVELS) - 10), self.ranking_scroll + 1)
-                elif event.key in (pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_SPACE):
-                    self.mode = "menu"
 
             elif self.mode == "level_result":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
@@ -4999,10 +4995,6 @@ class Game:
                     self.purchase_store_item(1)
                 elif pygame.Rect(WIDTH // 2 - 150, 480, 300, 52).collidepoint(mouse_pos):
                     self.mode = "personnel"
-
-            elif self.mode == "rankings":
-                if pygame.Rect(WIDTH // 2 - 145, 545, 290, 48).collidepoint(mouse_pos):
-                    self.mode = "menu"
 
             elif self.mode == "level_result":
                 button_y = 548 if self.level_index == 2 and self.pending_next_level == 3 else 530
@@ -7841,7 +7833,7 @@ class Game:
                   selected_cfg["accent"], (WIDTH // 2, 556), center=True, shadow=False)
         draw_text(self.screen, self.font_xs, localize("F11 FULLSCREEN   F3 FPS   ESC QUIT"),
                   (80, 102, 130), (WIDTH // 2, 584), center=True, shadow=False)
-        draw_text(self.screen, self.font_xs, localize("PLAYER UPGRADES // CREW CONTRACTS // 10 SECTORS"),
+        draw_text(self.screen, self.font_xs, localize("CHOOSE YOUR OPERATIVE // 10 SECTORS"),
                   (80, 102, 130), (WIDTH // 2, 607), center=True, shadow=False)
     def draw_graphics_settings(self) -> None:
         self.draw_background(THEMES[0], 0)
@@ -8700,8 +8692,6 @@ class Game:
             self.draw_safehouse_dialog()
         elif self.mode == "ability_mods":
             self.draw_ability_mods()
-        elif self.mode == "rankings":
-            self.draw_rankings()
         elif self.mode == "level_result":
             self.draw_level_result()
         elif self.mode == "skills":
