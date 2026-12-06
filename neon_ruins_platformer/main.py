@@ -3055,22 +3055,13 @@ class Game:
             self.mode = "level_select"
             self.level_select_selection = 0
         elif index == 3:
-            self.start_arena_mode()
-        elif index == 4:
             self.mode = "personnel"
             self.personnel_selection = 0
             self.personnel_open = True
-        elif index == 5:
+        elif index == 4:
             self.check_achievements()
             self.mode = "achievements"
             self.achievement_scroll = 0
-        elif index == 6:
-            self.mode = "rankings"
-            self.ranking_scroll = 0
-        elif index == 7:
-            self.start_autumn_hills()
-        elif index == 8:
-            self.running = False
 
     def start_autumn_hills(self) -> None:
         self.autumn_hills_scene = AutumnHillsScene((WIDTH, HEIGHT))
@@ -4524,14 +4515,11 @@ class Game:
                   MUTED, (WIDTH // 2, 188), center=True, shadow=False)
         draw_text(self.screen, self.font_m, f"COINS  {self.total_coins:04d}",
                   YELLOW, (WIDTH // 2, 230), center=True, shadow=False)
-        buttons = ["START GAME", "SAFEHOUSE", "LEVEL SELECT", "SALVAGE ARENA",
-                   "PERSONNEL", "ACHIEVEMENTS", "RANKINGS", "THE MESSENGER"]
+        buttons = ["START GAME", "SAFEHOUSE", "LEVEL SELECT", "PERSONNEL", "ACHIEVEMENTS"]
         for i, label in enumerate(buttons):
-            col, row = i % 2, i // 2
-            rect = pygame.Rect(95 + col * 460, 260 + row * 50, 450, 42)
+            rect = (pygame.Rect(325, 360, 450, 42) if i == 4 else
+                    pygame.Rect(95 + (i % 2) * 460, 260 + (i // 2) * 50, 450, 42))
             self.draw_button_at(label, rect, self.menu_selection == i)
-        self.draw_button_at("EXIT GAME", pygame.Rect(325, 462, 450, 40),
-                            self.menu_selection == 8)
         selected_cfg = CHARACTERS[self.character_id]
         draw_text(self.screen, self.font_xs,
                   f"CURRENT RUNNER: {selected_cfg['name']}  //  {selected_cfg['ability']}",
