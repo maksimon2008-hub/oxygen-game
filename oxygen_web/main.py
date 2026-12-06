@@ -4977,6 +4977,7 @@ class Game:
         mobile_axis = 0.0
         pad_action = False
         pad_jump_held = False
+        pad_jump_tap = False
         # Desktop builds never touch the browser bridge. On web, poll only the
         # live touch values each frame; DOM lookups/style writes happen once
         # when the mode or selected operative actually changes.
@@ -4994,8 +4995,13 @@ class Game:
                     mobile_axis = pad_axis
                 # Jump/menu are queued in JavaScript until this frame consumes them,
                 # so a quick tap cannot disappear between two game frames.
-                mobile_jump = bool(browser_window.oxygen_touch_jump) or bool(browser_window.oxygen_pad_jump_tap)
+                pad_jump_tap = bool(browser_window.oxygen_pad_jump_tap)
+                mobile_jump = bool(browser_window.oxygen_touch_jump) or pad_jump_tap
                 browser_window.oxygen_pad_jump_tap = False
+                if pad_jump_tap and self.mode not in ("playing", "safehouse"):
+                    pygame.event.post(pygame.event.Event(
+                        pygame.KEYDOWN, key=pygame.K_SPACE, mod=0, unicode=" "
+                    ))
                 mobile_jump_held = pad_jump_held or bool(browser_window.oxygen_touch_jump_held)
                 mobile_menu = bool(browser_window.oxygen_touch_menu) or bool(browser_window.oxygen_pad_menu)
                 browser_window.oxygen_pad_menu = False
