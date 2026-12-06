@@ -233,7 +233,6 @@ ACHIEVEMENTS = [
     ("core_down", "CORE DOWN", "Defeat THE CORE in sector 05."),
     ("signal_complete", "OXYGEN RESTORED", "Complete all ten sectors."),
     ("contract_runner", "GOOD NEIGHBOR", "Complete a safehouse contract."),
-    ("arena_survivor", "SCRAP NEVER SLEEPS", "Survive 5 arena waves."),
     ("warden_down", "WARDEN FALLEN", "Defeat the OXYGEN WARDEN in sector 10."),
     ("perfect_signal", "PERFECT FREQUENCY", "Earn an S rank in five sectors."),
 ]
@@ -1839,10 +1838,8 @@ class Level:
 
 
 class Player:
-    def __init__(self, spawn: tuple[int, int], character_id: str = "runner",
-                 speed_level: int = 0):
+    def __init__(self, spawn: tuple[int, int], character_id: str = "runner"):
         self.character_id = character_id if character_id in CHARACTERS else "runner"
-        self.speed_level = max(0, min(3, int(speed_level)))
         self.w, self.h = 30, 43
         self.spawn = spawn
         self.x = float(spawn[0])
@@ -1930,7 +1927,7 @@ class Player:
             self.facing = 1
 
         if self.dash_time <= 0 and self.wall_jump_lock <= 0:
-            speed_multiplier = 1.0 + 0.12 * self.speed_level
+            speed_multiplier = 1.0
             if not self.on_ground and self.air_overdrive:
                 speed_multiplier *= 1.18
             target = (int(right) - int(left)) * 310.0 * speed_multiplier
@@ -2811,7 +2808,7 @@ class Game:
         self.mobile_menu_requested = False
         self.level_index = 0
         self.level = Level(0)
-        self.player = Player(self.level.spawn, speed_level=self.save_data["speed_level"])
+        self.player = Player(self.level.spawn)
         self.camera_x = 0.0
         self.camera_y = 0.0
         self.particles: list[Particle] = []
@@ -2834,7 +2831,6 @@ class Game:
         self.level_select_selection = 0
         self.character_select_selection = self.character_index
         self.projectiles: list[Projectile] = []
-        self.store_selection = 0
         self.achievement_scroll = 0
         self.last_wall_jump_count = 0
         self.menu_notice = ""
@@ -2895,7 +2891,6 @@ class Game:
         self.arena_bosses_defeated = 0
         self.mods_character_index = self.character_index
         self.mods_selection = 0
-        self.ranking_scroll = 0
         self.music_scene = None
         self.music_transition_target: tuple[str, float] | None = None
         self.music_transition_timer = 0.0
@@ -2927,7 +2922,6 @@ class Game:
     def load_save_data(self) -> dict:
         defaults = {"coins": 0, "unlocked_levels": 1, "boss_cleared": False,
                     "unlocked_flyer": False, "collected_coins": [],
-                    "speed_level": 0, "strength_level": 0,
                     "found_secrets": [], "achievements": [],
                     "completed_levels": [],
                     "skills": {"wall_mastery": False, "coin_echo": False,
@@ -3027,8 +3021,6 @@ class Game:
         if defaults.get("boss_cleared"):
             defaults["unlocked_levels"] = max(defaults["unlocked_levels"], 6)
         # Retire legacy permanent stat upgrades; all runners use baseline stats.
-        defaults["speed_level"] = 0
-        defaults["strength_level"] = 0
         defaults["boss_cleared"] = bool(defaults.get("boss_cleared", False))
         defaults["unlocked_flyer"] = bool(defaults.get("unlocked_flyer", False) or defaults["boss_cleared"])
         raw_coins = defaults.get("collected_coins", [])
@@ -3135,34 +3127,6 @@ class Game:
 
     def character_is_unlocked(self, character_id: str) -> bool:
         return character_id != "flyer" or bool(self.save_data.get("unlocked_flyer", False))
-
-    def purchase_store_item(self, item_index: int) -> None:
-        if item_index == 0:
-            costs = (25, 40, 60)
-            level = self.save_data["speed_level"]
-            if level >= len(costs):
-                self.menu_notice = "RUN SPEED // MAX LEVEL"
-            elif self.total_coins >= costs[level]:
-                self.total_coins -= costs[level]
-                self.save_data["speed_level"] = level + 1
-                self.menu_notice = "RUN SPEED UPGRADED"
-                self.save_progress()
-            else:
-                self.menu_notice = "NOT ENOUGH COINS"
-        elif item_index == 1:
-            costs = (30, 45)
-            level = self.save_data["strength_level"]
-            if level >= len(costs):
-                self.menu_notice = "STOMP POWER // MAX LEVEL"
-            elif self.total_coins >= costs[level]:
-                self.total_coins -= costs[level]
-                self.save_data["strength_level"] = level + 1
-                self.menu_notice = "STOMP POWER UPGRADED"
-                self.save_progress()
-            else:
-                self.menu_notice = "NOT ENOUGH COINS"
-        self.menu_notice_timer = 2.0
-        self.save_progress()
 
     def load_audio_assets(self) -> None:
         """Load replaceable music/SFX assets. Missing files are intentionally optional."""
@@ -3392,8 +3356,7 @@ class Game:
         # The refuge uses the currently selected operative too. Rebuild the
         # player if the menu's saved selection differs from the temporary menu actor.
         if self.player.character_id != self.character_id:
-            self.player = Player((170, 457), self.character_id,
-                                 speed_level=self.save_data["speed_level"])
+            self.player = Player((170, 457), self.character_id)
         self.apply_player_skills()
         self.player.x = 170.0
         self.player.y = 457.0
@@ -3797,8 +3760,7 @@ class Game:
         self.level.notes = []
         self.level.boss = None
         self.level.exit_rect = pygame.Rect(-500, -500, 1, 1)
-        self.player = Player(self.level.spawn, self.character_id,
-                             speed_level=self.save_data["speed_level"])
+        self.player = Player(self.level.spawn, self.character_id)
         self.apply_player_skills()
         self.camera_x = 0.0
         self.camera_y = 0.0
@@ -4005,8 +3967,7 @@ class Game:
         found_cassettes = self.collected_cassette_ids()
         for cassette in self.level.cassettes:
             cassette["collected"] = cassette["id"] in found_cassettes
-        self.player = Player(self.level.spawn, self.character_id,
-                             speed_level=self.save_data["speed_level"])
+        self.player = Player(self.level.spawn, self.character_id)
         self.apply_player_skills()
         self.run_filter_hp_bonus = bool(self.save_data.get("filter_boost", False))
         if self.run_filter_hp_bonus:
@@ -4047,8 +4008,7 @@ class Game:
             self.level.coin_doubler.collected = True
         for coin_index, coin in enumerate(self.level.coins):
             coin.collected = f"{self.level_index}:{coin_index}" in self.collected_coin_keys
-        self.player = Player(self.level.spawn, self.character_id,
-                             speed_level=self.save_data["speed_level"])
+        self.player = Player(self.level.spawn, self.character_id)
         self.apply_player_skills()
         if getattr(self, "run_filter_hp_bonus", False):
             self.player.max_hp = min(5, self.player.max_hp + 1)
@@ -4169,7 +4129,6 @@ class Game:
             "core_down": bool(self.save_data.get("boss_cleared")),
             "signal_complete": stats["levels_completed"] >= 10,
             "contract_runner": len(self.save_data.get("quest_claimed", [])) >= 1,
-            "arena_survivor": int(self.save_data.get("arena_best_wave", 0)) >= 5,
             "warden_down": bool(self.save_data.get("warden_cleared")),
             "perfect_signal": sum(1 for item in self.save_data.get("level_ratings", {}).values()
                                   if isinstance(item, dict) and item.get("grade") == "S") >= 5,
@@ -4374,7 +4333,7 @@ class Game:
             self.notice_timer = 3.0
 
     def open_menu_item(self, index: int) -> None:
-        self.menu_selection = max(0, min(9, int(index)))
+        self.menu_selection = max(0, min(5, int(index)))
         if index == 0:
             self.start_game()
         elif index == 1:
@@ -4512,8 +4471,6 @@ class Game:
                         self.menu_selection = 3
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     self.open_menu_item(self.menu_selection)
-                elif event.key == pygame.K_ESCAPE:
-                    self.running = False
 
             elif self.mode == "safehouse":
                 if self.safehouse_event_active:
@@ -4613,19 +4570,6 @@ class Game:
                         self.pending_start_level = None
                     else:
                         self.mode = "menu"
-
-            elif self.mode == "store":
-                if event.key in (pygame.K_UP, pygame.K_w):
-                    self.store_selection = (self.store_selection - 1) % 3
-                elif event.key in (pygame.K_DOWN, pygame.K_s):
-                    self.store_selection = (self.store_selection + 1) % 3
-                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                    if self.store_selection in (0, 1):
-                        self.purchase_store_item(self.store_selection)
-                    else:
-                        self.mode = "personnel"
-                elif event.key == pygame.K_ESCAPE:
-                    self.mode = "personnel"
 
             elif self.mode == "level_select":
                 if event.key in (pygame.K_UP, pygame.K_w):
@@ -4738,7 +4682,7 @@ class Game:
 
             elif self.mode in ("gameover", "victory"):
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                    self.start_arena_mode() if self.is_arena_mode else self.start_game()
+                    self.start_game()
                 elif event.key == pygame.K_ESCAPE:
                     self.mode = "menu"
             return
@@ -4987,14 +4931,6 @@ class Game:
             elif self.mode == "achievements":
                 if pygame.Rect(WIDTH // 2 - 145, 545, 290, 48).collidepoint(mouse_pos):
                     self.mode = "menu"
-
-            elif self.mode == "store":
-                if pygame.Rect(WIDTH // 2 - 250, 250, 500, 92).collidepoint(mouse_pos):
-                    self.purchase_store_item(0)
-                elif pygame.Rect(WIDTH // 2 - 250, 362, 500, 92).collidepoint(mouse_pos):
-                    self.purchase_store_item(1)
-                elif pygame.Rect(WIDTH // 2 - 150, 480, 300, 52).collidepoint(mouse_pos):
-                    self.mode = "personnel"
 
             elif self.mode == "level_result":
                 button_y = 548 if self.level_index == 2 and self.pending_next_level == 3 else 530
@@ -7099,256 +7035,13 @@ class Game:
                 pygame.draw.line(self.screen, pipe, (sx - 2, 42), (sx - 2, 158), 4)
                 pygame.draw.circle(self.screen, pipe, (sx, 154), 9, 2)
 
-    def draw_messenger_sector_one_environment(self, theme) -> None:
-        """Architectural backdrop for the Floodgate / Pump / Relay district."""
-        cam_x = self.camera_x
-        cam_y = self.camera_y
-        self.screen.blit(self.gradient, (0, 0))
-
-        def world_point(wx: float, wy: float) -> tuple[int, int]:
-            return int(wx - cam_x), int(wy - cam_y)
-
-        # A distant, continuous skyline gives the player a fixed sense of geography.
-        skyline_start = int((cam_x * 0.12) // 260) - 2
-        skyline_base = int(468 - cam_y * 0.16)
-        for tile_index in range(skyline_start, skyline_start + 13):
-            world_x = tile_index * 260
-            sx = int(world_x - cam_x * 0.18)
-            height = 88 + ((tile_index * 43 + 171) % 78)
-            width = 112 + ((tile_index * 29 + 70) % 84)
-            body = pygame.Rect(sx, skyline_base - height, width, height)
-            pygame.draw.rect(self.screen, (8, 17, 31), body)
-            pygame.draw.rect(self.screen, (25, 43, 59), body, 2)
-            pygame.draw.polygon(
-                self.screen, (13, 25, 40),
-                [(sx - 10, body.top + 8), (sx + width // 2, body.top - 22),
-                 (sx + width + 10, body.top + 8)]
-            )
-            for window_x in range(sx + 15, sx + width - 8, 26):
-                pygame.draw.rect(self.screen, (31, 82, 91),
-                                 (window_x, skyline_base - height + 28, 5, 11))
-            pygame.draw.line(self.screen, (37, 81, 88),
-                             (sx, skyline_base - 2), (sx + width, skyline_base - 2), 2)
-
-        moon_x = int(175 - cam_x * 0.035)
-        moon_y = int(150 - cam_y * 0.12)
-        pygame.draw.circle(self.screen, (25, 42, 57), (moon_x, moon_y), 61)
-        pygame.draw.circle(self.screen, (76, 133, 137), (moon_x, moon_y), 61, 2)
-        pygame.draw.arc(self.screen, (113, 183, 170),
-                        (moon_x - 69, moon_y - 69, 138, 138), 0.25, 2.65, 3)
-
-        overlay = getattr(self, "_messenger_room_overlay", None)
-        if overlay is None or overlay.get_size() != (WIDTH, HEIGHT):
-            overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
-            self._messenger_room_overlay = overlay
-        overlay.fill((0, 0, 0, 0))
-
-        room_edges = (
-            (77, 185, 174),   # Arrival Causeway
-            (202, 151, 89),   # Broken Floodgate
-            (72, 158, 187),   # Drainage Underpass
-            (98, 204, 176),   # Pump Atrium
-            (128, 183, 147),  # West Relay Walk
-            (154, 139, 205),  # Signal Bridge
-            (204, 124, 83),   # East Foundry
-            (105, 188, 202),  # Last Gate
-        )
-        room_labels = []
-        for room_index, room in enumerate(LEVELS[0].get("rooms", [])):
-            world_x, room_width, top_y, floor_y, label = room
-            left = int(world_x - cam_x)
-            right = int(world_x + room_width - cam_x)
-            if right < -30 or left > WIDTH + 30:
-                continue
-            edge = room_edges[room_index % len(room_edges)]
-            wall_left = max(-8, left + 14)
-            wall_right = min(WIDTH + 8, right - 14)
-            wall_top = int(top_y + 18 - cam_y)
-            wall_bottom = int(floor_y - 4 - cam_y)
-            if wall_right <= wall_left:
-                continue
-
-            wall = pygame.Rect(wall_left, wall_top, wall_right - wall_left,
-                               max(1, wall_bottom - wall_top))
-            pygame.draw.rect(overlay, (7, 17, 29, 132), wall)
-            pygame.draw.rect(overlay, (*edge, 108), wall, 2)
-
-            visible_world_top = max(top_y + 34, int(cam_y) - 28)
-            visible_world_bottom = min(floor_y - 12, int(cam_y + HEIGHT) + 28)
-            for row_world_y in range(visible_world_top, visible_world_bottom, 48):
-                row_y = int(row_world_y - cam_y)
-                pygame.draw.line(overlay, (56, 76, 87, 72),
-                                 (wall_left + 4, row_y), (wall_right - 4, row_y), 1)
-
-                if room_index in (0, 1):
-                    offset = 0 if (row_world_y // 48) % 2 else 22
-                    for block_world_x in range(world_x + offset, world_x + room_width, 44):
-                        block_x = int(block_world_x - cam_x)
-                        if wall_left < block_x < wall_right:
-                            pygame.draw.line(overlay, (47, 69, 81, 88),
-                                             (block_x, row_y - 1), (block_x, row_y + 12), 1)
-                elif room_index == 2:
-                    # Drainage wall: ringed conduits and trapped water marks.
-                    for pipe_x in range(world_x + 55, world_x + room_width, 170):
-                        px = int(pipe_x - cam_x)
-                        if wall_left < px < wall_right:
-                            pygame.draw.line(overlay, (31, 91, 111, 145),
-                                             (px, wall_top + 4), (px, wall_bottom - 3), 4)
-                            pygame.draw.line(overlay, (89, 177, 188, 145),
-                                             (px + 5, wall_top + 4), (px + 5, wall_bottom - 3), 1)
-                            pygame.draw.circle(overlay, (83, 178, 194, 150), (px + 2, row_y), 5, 1)
-                elif room_index == 3:
-                    # Pump Atrium: repeated structural ribs frame a single large core.
-                    for rib_x in range(world_x + 110, world_x + room_width, 245):
-                        rx = int(rib_x - cam_x)
-                        if wall_left < rx < wall_right:
-                            pygame.draw.line(overlay, (55, 98, 99, 120),
-                                             (rx, wall_top + 4), (rx, wall_bottom - 4), 3)
-                            pygame.draw.rect(overlay, (30, 63, 69, 170),
-                                             (rx - 8, row_y - 7, 16, 14), 1)
-                elif room_index in (4, 5):
-                    # The upper galleries share cable trays but use different accent colours.
-                    for tray_x in range(world_x + 90, world_x + room_width, 260):
-                        tx = int(tray_x - cam_x)
-                        if wall_left < tx < wall_right:
-                            pygame.draw.line(overlay, (*edge, 125),
-                                             (tx - 22, row_y - 10), (tx + 22, row_y + 10), 2)
-                            pygame.draw.circle(overlay, (*edge, 145), (tx, row_y), 4, 1)
-                elif room_index == 6:
-                    # Foundry panels are broad and horizontal, unlike the Pump's vertical ribs.
-                    for vent_x in range(world_x + 80, world_x + room_width, 205):
-                        vx = int(vent_x - cam_x)
-                        if wall_left < vx < wall_right:
-                            pygame.draw.rect(overlay, (107, 54, 42, 115),
-                                             (vx - 25, row_y - 8, 50, 16), 1)
-                            pygame.draw.line(overlay, (199, 111, 69, 135),
-                                             (vx - 17, row_y), (vx + 17, row_y), 2)
-                else:
-                    for arch_x in range(world_x + 85, world_x + room_width, 250):
-                        ax = int(arch_x - cam_x)
-                        if wall_left < ax < wall_right:
-                            pygame.draw.arc(overlay, (*edge, 115),
-                                            (ax - 58, row_y - 30, 116, 60),
-                                            math.pi, math.tau, 2)
-
-            # Structural piers are deliberately sparse, so they establish scale
-            # without reading as extra collision geometry.
-            pier_step = 285 if room_index in (0, 1, 7) else 340
-            for pier_world_x in range(world_x + 34, world_x + room_width - 18, pier_step):
-                px = int(pier_world_x - cam_x)
-                if px < -42 or px > WIDTH + 42:
-                    continue
-                pillar_top = max(-24, wall_top)
-                pillar_bottom = min(HEIGHT + 24, wall_bottom)
-                pillar = pygame.Rect(px, pillar_top, 26, max(1, pillar_bottom - pillar_top))
-                pygame.draw.rect(overlay, (13, 27, 42, 220), pillar)
-                pygame.draw.rect(overlay, (*edge, 145), pillar, 2)
-                pygame.draw.rect(overlay, (29, 48, 61, 230),
-                                 (px - 5, pillar.y + 7, 36, 12))
-                pygame.draw.rect(overlay, (27, 43, 57, 230),
-                                 (px - 6, pillar.bottom - 18, 38, 14))
-                pygame.draw.line(overlay, (112, 171, 162, 135),
-                                 (px + 8, pillar.y + 28), (px + 8, pillar.bottom - 28), 2)
-
-            label_width = min(360, self.font_xs.size(label)[0] + 30)
-            label_x = int(left + room_width // 2 - label_width // 2)
-            label_y = int(top_y + 26 - cam_y)
-            if -label_width < label_x < WIDTH and -30 < label_y < HEIGHT:
-                title_rect = pygame.Rect(label_x, label_y, label_width, 25)
-                pygame.draw.rect(overlay, (6, 14, 25, 236), title_rect)
-                pygame.draw.rect(overlay, (*edge, 225), title_rect, 1)
-                room_labels.append((label, edge, title_rect.center))
-
-        self.screen.blit(overlay, (0, 0))
-        for label, edge, center in room_labels:
-            draw_text(self.screen, self.font_xs, label, edge,
-                      center, center=True, shadow=False)
-
-        # The Pump core is the level's spatial anchor: its circular housing remains
-        # visible from the ground hall and from the upper stair landing.
-        pump_x, pump_y = world_point(2280, 300)
-        if -180 < pump_x < WIDTH + 180 and -180 < pump_y < HEIGHT + 180:
-            pygame.draw.circle(self.screen, (8, 28, 38), (pump_x, pump_y), 128)
-            pygame.draw.circle(self.screen, (51, 119, 119), (pump_x, pump_y), 128, 5)
-            pygame.draw.circle(self.screen, (28, 67, 79), (pump_x, pump_y), 96, 3)
-            pygame.draw.circle(self.screen, (96, 204, 177), (pump_x, pump_y), 52, 2)
-            pygame.draw.circle(self.screen, (13, 38, 49), (pump_x, pump_y), 38)
-            for i in range(8):
-                angle = i * math.tau / 8
-                inner = (pump_x + int(math.cos(angle) * 62),
-                         pump_y + int(math.sin(angle) * 62))
-                outer = (pump_x + int(math.cos(angle) * 112),
-                         pump_y + int(math.sin(angle) * 112))
-                pygame.draw.line(self.screen, (72, 135, 137), inner, outer, 3)
-            for i in range(4):
-                angle = i * math.pi / 2 + self.time * 0.12
-                bx = pump_x + int(math.cos(angle) * 79)
-                by = pump_y + int(math.sin(angle) * 79)
-                pygame.draw.circle(self.screen, (153, 227, 203), (bx, by), 5, 1)
-
-        # A restrained waterline anchors the lower underpass to the causeway above.
-        water_y = int(690 - cam_y)
-        water_left, water_right = int(1100 - cam_x), int(1800 - cam_x)
-        if -18 < water_y < HEIGHT + 18 and water_right > 0 and water_left < WIDTH:
-            pygame.draw.line(self.screen, (20, 78, 100), (max(0, water_left), water_y),
-                             (min(WIDTH, water_right), water_y), 5)
-            pygame.draw.line(self.screen, (78, 170, 183), (max(0, water_left), water_y - 3),
-                             (min(WIDTH, water_right), water_y - 3), 1)
-            for bubble_x in range(max(0, water_left + 25), min(WIDTH, water_right), 62):
-                bubble_y = water_y - 9 - int((self.time * 23 + bubble_x) % 19)
-                pygame.draw.circle(self.screen, (64, 132, 145), (bubble_x, bubble_y), 2, 1)
-
-        # Suspended cables and widely spaced pylons make the east bridge readable as one structure.
-        bridge_y = int(88 - cam_y)
-        bridge_left, bridge_right = int(2760 - cam_x), int(3810 - cam_x)
-        if bridge_right > 0 and bridge_left < WIDTH:
-            left_x, right_x = max(0, bridge_left), min(WIDTH, bridge_right)
-            pygame.draw.line(self.screen, (17, 34, 47), (left_x, bridge_y + 12),
-                             (right_x, bridge_y + 12), 8)
-            pygame.draw.line(self.screen, (112, 145, 165), (left_x, bridge_y + 8),
-                             (right_x, bridge_y + 8), 2)
-            for world_x in (2800, 3100, 3410, 3700):
-                px, _ = world_point(world_x, 0)
-                if -20 <= px <= WIDTH + 20:
-                    pygame.draw.line(self.screen, (31, 52, 68), (px, bridge_y - 30),
-                                     (px, bridge_y + 18), 9)
-                    pygame.draw.line(self.screen, (126, 174, 186), (px, bridge_y - 30),
-                                     (px, bridge_y + 18), 2)
-                    pygame.draw.circle(self.screen, (164, 226, 203), (px, bridge_y - 30), 5)
-
-        # Foundry heat vents sit behind the floor hazard and distinguish this room from the Pump.
-        foundry_left, foundry_right = int(2680 - cam_x), int(3700 - cam_x)
-        foundry_y = int(470 - cam_y)
-        if foundry_right > 0 and foundry_left < WIDTH and -10 < foundry_y < HEIGHT + 10:
-            for world_x in range(2740, 3670, 170):
-                px = int(world_x - cam_x)
-                if 0 <= px <= WIDTH:
-                    pygame.draw.rect(self.screen, (40, 25, 31), (px, foundry_y - 32, 56, 28))
-                    pygame.draw.rect(self.screen, (126, 65, 53), (px, foundry_y - 32, 56, 28), 2)
-                    pygame.draw.line(self.screen, (222, 129, 76), (px + 8, foundry_y - 10),
-                                     (px + 48, foundry_y - 10), 2)
-
-        # The final gate is a single architectural landmark, not a row of random arches.
-        gate_x, gate_y = world_point(4550, 330)
-        if -120 < gate_x < WIDTH + 120 and -150 < gate_y < HEIGHT + 150:
-            gate_rect = pygame.Rect(gate_x - 74, gate_y - 122, 148, 244)
-            pygame.draw.rect(self.screen, (9, 19, 34), gate_rect, border_radius=70)
-            pygame.draw.rect(self.screen, (88, 162, 168), gate_rect, 4, border_radius=70)
-            pygame.draw.rect(self.screen, (24, 54, 65), gate_rect.inflate(-24, -24),
-                             2, border_radius=58)
-            pygame.draw.arc(self.screen, (140, 221, 190),
-                            gate_rect.inflate(-42, -38), math.pi, math.tau, 3)
-            pygame.draw.line(self.screen, (74, 132, 137),
-                             (gate_x, gate_y - 96), (gate_x, gate_y + 96), 2)
     def draw_world(self) -> None:
         theme = THEMES[self.level_index]
         accent, accent2 = theme["accent"], theme["accent2"]
         # The previous first-five backgrounds are the Performance scenes.
         # Detail mode gets five completely new visual compositions instead.
         detailed = self.graphics_mode == "detail"
-        if self.level_index == 0:
-            self.draw_messenger_sector_one_environment(theme)
-        elif detailed and self.level_index >= 5:
+        if detailed and self.level_index >= 5:
             self.draw_background(theme)
         elif not detailed and self.level_index >= 5:
             self.draw_performance_background(theme)
@@ -7831,7 +7524,7 @@ class Game:
         draw_text(self.screen, self.font_xs,
                   f"CURRENT RUNNER: {selected_cfg['name']}  //  {selected_cfg['ability']}",
                   selected_cfg["accent"], (WIDTH // 2, 556), center=True, shadow=False)
-        draw_text(self.screen, self.font_xs, localize("F11 FULLSCREEN   F3 FPS   ESC QUIT"),
+        draw_text(self.screen, self.font_xs, localize("F11 FULLSCREEN   F3 FPS"),
                   (80, 102, 130), (WIDTH // 2, 584), center=True, shadow=False)
         draw_text(self.screen, self.font_xs, localize("CHOOSE YOUR OPERATIVE // 10 SECTORS"),
                   (80, 102, 130), (WIDTH // 2, 607), center=True, shadow=False)
@@ -8011,45 +7704,6 @@ class Game:
         self.draw_button("BACK TO MENU", 420, False, width=290)
         draw_text(self.screen, self.font_xs, "MOUSE WHEEL / UP / DOWN TO SCROLL  //  ESC TO RETURN",
                   MUTED, (WIDTH // 2, 500), center=True, shadow=False)
-
-    def draw_store(self) -> None:
-        self.draw_background(THEMES[3], 3)
-        draw_text(self.screen, self.font_xs, "PERSONNEL // PERMANENT RUNNER UPGRADES",
-                  THEMES[3]["accent"], (WIDTH // 2, 105), center=True, shadow=False)
-        draw_text(self.screen, self.font_l, "FIELD TRAINING", WHITE,
-                  (WIDTH // 2, 145), center=True)
-        draw_text(self.screen, self.font_m, f"WALLET  {self.total_coins:04d} COINS",
-                  YELLOW, (WIDTH // 2, 195), center=True, shadow=False)
-        speed_level = self.save_data["speed_level"]
-        strength_level = self.save_data["strength_level"]
-        speed_costs = (25, 40, 60)
-        strength_costs = (30, 45)
-        speed_text = f"MAX LEVEL" if speed_level >= 3 else f"COST  {speed_costs[speed_level]} COINS"
-        power_text = f"MAX LEVEL" if strength_level >= 2 else f"COST  {strength_costs[strength_level]} COINS"
-        cards = [
-            (0, "RUN SPEED", f"LEVEL {speed_level} / 3", speed_text,
-             "Move faster through every sector."),
-            (1, "STOMP POWER", f"LEVEL {strength_level} / 2", power_text,
-             "At max level, one stomp kills a mob."),
-        ]
-        for item_i, title, level_text, price_text, desc in cards:
-            y = 250 + item_i * 112
-            selected = self.store_selection == item_i
-            rect = pygame.Rect(WIDTH // 2 - 250, y, 500, 92)
-            pygame.draw.rect(self.screen, (17, 35, 52) if selected else (8, 18, 34), rect, border_radius=10)
-            pygame.draw.rect(self.screen, CYAN if selected else (52, 75, 99), rect, 2 if selected else 1, border_radius=10)
-            draw_text(self.screen, self.font_m, title, WHITE, (rect.x + 18, rect.y + 12), shadow=False)
-            draw_text(self.screen, self.font_xs, level_text + "  //  " + price_text,
-                      YELLOW if "MAX" not in price_text else MUTED,
-                      (rect.x + 18, rect.y + 43), shadow=False)
-            draw_text(self.screen, self.font_xs, desc, MUTED,
-                      (rect.centerx, rect.y + 73), center=True, shadow=False)
-        self.draw_button("BACK TO PERSONNEL", 480, self.store_selection == 2, width=340)
-        if self.menu_notice_timer > 0:
-            draw_text(self.screen, self.font_xs, self.menu_notice, YELLOW,
-                      (WIDTH // 2, 555), center=True, shadow=False)
-        draw_text(self.screen, self.font_xs, "UP / DOWN + ENTER TO BUY   //   ESC TO PERSONNEL",
-                  MUTED, (WIDTH // 2, 590), center=True, shadow=False)
 
     def draw_safehouse(self) -> None:
         theme = THEMES[5]
@@ -8500,35 +8154,6 @@ class Game:
         draw_text(self.screen, self.font_xs, "LEFT / RIGHT: OPERATIVE  //  UP / DOWN: MODULE  //  ENTER: INSTALL",
                   MUTED, (WIDTH // 2, 610), center=True, shadow=False)
 
-    def draw_rankings(self) -> None:
-        self.draw_background(THEMES[8], 8)
-        ratings = self.save_data.get("level_ratings", {})
-        draw_text(self.screen, self.font_l, "SECTOR RECORDS", WHITE, (WIDTH // 2, 78), center=True)
-        draw_text(self.screen, self.font_xs, "BEST CLEAR RATING  //  TIME  //  DEATHS  //  SECRETS",
-                  THEMES[8]["accent"], (WIDTH // 2, 122), center=True, shadow=False)
-        for i in range(10):
-            row_index = i + self.ranking_scroll
-            if row_index >= len(LEVELS):
-                break
-            data = LEVELS[row_index]
-            result = ratings.get(str(row_index))
-            y = 155 + i * 37
-            rect = pygame.Rect(150, y, 800, 31)
-            pygame.draw.rect(self.screen, (9, 20, 37), rect, border_radius=5)
-            if result:
-                grade = result.get("grade", "-")
-                info = f"{grade}   {float(result.get('time', 0)):.1f}s   DEATHS {result.get('deaths', 0)}   SECRETS {result.get('secrets', 0)}"
-                color = CYAN if grade in ("S", "A") else YELLOW if grade == "B" else MUTED
-            else:
-                info, color = "NOT CLEARED", MUTED
-            draw_text(self.screen, self.font_xs, f"{row_index + 1:02d}  //  {data['name']}",
-                      WHITE, (rect.x + 12, rect.y + 7), shadow=False)
-            draw_text(self.screen, self.font_xs, info, color, (rect.right - 255, rect.y + 7),
-                      shadow=False)
-        self.draw_button("BACK TO MENU", 545, False, width=290)
-        draw_text(self.screen, self.font_xs, "S = PERFECT  //  A = CLEAN  //  B = SURVIVED  //  C = ROUGH",
-                  MUTED, (WIDTH // 2, 594), center=True, shadow=False)
-
     def draw_next_sector_preview_04(self) -> None:
         """Illustrated preview card for the next environment."""
         panel = pygame.Rect(165, 410, 790, 116)
@@ -8674,8 +8299,6 @@ class Game:
             self.draw_level_select()
         elif self.mode == "character_select":
             self.draw_character_select()
-        elif self.mode == "store":
-            self.draw_store()
         elif self.mode == "safehouse":
             self.draw_safehouse()
             if self.safehouse_event_active:
