@@ -172,6 +172,7 @@ THEMES = [
     {"accent": (118, 255, 144), "accent2": (255, 196, 88), "sky": (6, 27, 27)},
     {"accent": (255, 129, 74), "accent2": (174, 120, 255), "sky": (31, 13, 20)},
     {"accent": (232, 245, 255), "accent2": (95, 120, 255), "sky": (7, 10, 31)},
+    {"accent": (165, 255, 99), "accent2": (98, 217, 232), "sky": (5, 13, 22)},
 ]
 
 
@@ -1641,7 +1642,53 @@ LEVELS.extend([
                     (5000,175,110,70,"FINAL CACHE")],
         "exit": (5790,393)
     }
+    }
 ])
+
+# Sector 11 is a direct import of the user's Level Editor map. It is isolated
+# from campaign progression and uses the editor's 32px tile coordinates.
+LEVELS.append({
+    "name": "НОВЫЙ УРОВЕНЬ",
+    "subtitle": "TEST MAP // IMPORTED FROM LEVEL EDITOR",
+    "editor_map": True,
+    "width": 3200,
+    "top_bound": 0,
+    "camera_top": 0,
+    "camera_bottom": 630,
+    "fall_limit": 1400,
+    "spawn": (0, 661),
+    "platforms": [
+        (352,608,192,32),(0,704,928,32),(1120,704,224,32),
+        (0,736,96,32),(896,736,32,32),(1120,736,32,32),
+        (0,768,96,32),(896,768,32,32),(1120,768,32,32),(1920,768,224,32),
+        (0,800,96,32),(1120,800,32,32),(0,832,96,32),(1120,832,32,32),
+        (1824,832,64,32),(0,864,96,32),(1120,864,32,32),
+        (0,896,96,32),(1120,896,32,32),(1760,896,64,32),
+        (0,928,96,32),(1120,928,32,32),(0,960,96,32),(1120,960,32,32),
+        (1664,960,64,32),(0,992,96,32),(1120,992,32,32),
+        (0,1024,96,32),(1120,1024,32,32),(1568,1024,64,32),
+        (0,1056,96,32),(192,1056,960,32),(0,1088,96,32),
+        (192,1088,32,32),(1472,1088,64,32),(0,1120,96,32),
+        (0,1152,96,32),(1344,1152,64,32),(0,1184,96,32),
+        (0,1216,1248,32),(0,1248,96,32),
+        (608,544,32,32),(288,640,32,32)
+    ],
+    "moving_platforms": [], "pit_floors": [], "breakaway_platforms": [],
+    "launch_pads": [], "lasers": [],
+    "coins": [(176,688)],
+    "drones": [(1072,1200,1008,1136)],
+    "seekers": [], "spiders": [], "turrets": [],
+    "saws": [(720,1104,16),(560,1200,16)],
+    "spikes": [
+        (288,680,32),(320,680,32),(352,680,32),(384,680,32),
+        (416,680,32),(448,680,32),(480,680,32),(512,680,32),
+        (544,680,32),(576,680,32),(608,680,32),(640,680,32),
+        (672,680,32),(704,680,32)
+    ],
+    "checkpoints": [(48,704)],
+    "secrets": [],
+    "exit": (2112,736)
+})
 
 class Level:
     def __init__(self, index: int):
@@ -1706,50 +1753,68 @@ class Level:
         self.enemy_shots: list[Projectile] = []
         # Snap spike strips to real floor platforms first. Several authored
         # coordinates were on gaps or floating ledges in the original sectors.
-        floor_platforms = [p for p in self.platforms if p.h >= 60 and p.y >= 450]
-        safe_floor_platforms = [p for p in floor_platforms if p.y < 520]
-        normalized_spikes = []
-        for raw_x, _raw_y, width in data["spikes"]:
-            candidates = []
-            for platform in floor_platforms:
-                left = int(platform.x) + 8
-                right = int(platform.x + platform.w) - int(width) - 8
-                if right < left:
-                    continue
-                candidate_x = max(left, min(right, int(raw_x)))
-                distance = abs((candidate_x + width / 2) - (raw_x + width / 2))
-                candidates.append((distance, candidate_x, int(platform.y)))
-            if candidates:
-                _distance, spike_x, floor_y = min(candidates, key=lambda item: item[0])
-                normalized_spikes.append(pygame.Rect(spike_x, floor_y - 24, int(width), 24))
-        self.spikes = normalized_spikes
+        floor_platforms = [
+            p for p in self.platforms
+            if (p.h >= 60 or data.get("editor_map")) and p.y >= 450
+        ]
+        safe_floor_platforms = [
+            p for p in floor_platforms
+            if p.y < (self.fall_limit if data.get("editor_map") else 520)
+        ]
+        if data.get("editor_map"):
+            # Imported editor hazards and markers retain their authored tile
+            # positions instead of being auto-snapped to campaign floor rules.
+            self.spikes = [
+                pygame.Rect(int(x), int(y), int(width), 24)
+                for x, y, width in data.get("spikes", [])
+            ]
+            self.checkpoints = [
+                Checkpoint(int(x), int(y))
+                for x, y in data.get("checkpoints", [])
+            ]
+        else:
+            normalized_spikes = []
+            for raw_x, _raw_y, width in data["spikes"]:
+                candidates = []
+                for platform in floor_platforms:
+                    left = int(platform.x) + 8
+                    right = int(platform.x + platform.w) - int(width) - 8
+                    if right < left:
+                        continue
+                    candidate_x = max(left, min(right, int(raw_x)))
+                    distance = abs((candidate_x + width / 2) - (raw_x + width / 2))
+                    candidates.append((distance, candidate_x, int(platform.y)))
+                if candidates:
+                    _distance, spike_x, floor_y = min(candidates, key=lambda item: item[0])
+                    normalized_spikes.append(pygame.Rect(spike_x, floor_y - 24, int(width), 24))
+            self.spikes = normalized_spikes
 
-        # Place every checkpoint on a floor segment and keep a generous gap
-        # from the *final* spike positions, including spikes that had to move.
-        normalized_checkpoints = []
-        for raw_x, _raw_y in data["checkpoints"]:
-            candidates = []
-            for platform in safe_floor_platforms:
-                left = int(platform.x) + 34
-                right = int(platform.x + platform.w) - 34
-                if right <= left:
-                    continue
-                sample_x = max(left, min(right, int(raw_x)))
-                samples = set(range(left, right + 1, 24))
-                samples.update((left, right, sample_x,
-                                max(left, min(right, sample_x - 72)),
-                                max(left, min(right, sample_x + 72))))
-                safe_samples = [x for x in samples
-                                if all(x < spike.left - 48 or x > spike.right + 48
-                                       for spike in normalized_spikes)]
-                if not safe_samples:
-                    continue
-                chosen_x = min(safe_samples, key=lambda x: abs(x - raw_x))
-                candidates.append((abs(chosen_x - raw_x), chosen_x, int(platform.y)))
-            if candidates:
-                _distance, cp_x, cp_y = min(candidates, key=lambda item: item[0])
-                normalized_checkpoints.append(Checkpoint(int(cp_x), int(cp_y)))
-        self.checkpoints = normalized_checkpoints
+            # Place every checkpoint on a floor segment and keep a generous gap
+            # from the *final* spike positions, including spikes that had to move.
+            normalized_checkpoints = []
+            for raw_x, _raw_y in data["checkpoints"]:
+                candidates = []
+                for platform in safe_floor_platforms:
+                    left = int(platform.x) + 34
+                    right = int(platform.x + platform.w) - 34
+                    if right <= left:
+                        continue
+                    sample_x = max(left, min(right, int(raw_x)))
+                    samples = set(range(left, right + 1, 24))
+                    samples.update((left, right, sample_x,
+                                    max(left, min(right, sample_x - 72)),
+                                    max(left, min(right, sample_x + 72))))
+                    safe_samples = [x for x in samples
+                                    if all(x < spike.left - 48 or x > spike.right + 48
+                                           for spike in self.spikes)]
+                    if not safe_samples:
+                        continue
+                    chosen_x = min(safe_samples, key=lambda x: abs(x - raw_x))
+                    candidates.append((abs(chosen_x - raw_x), chosen_x, int(platform.y)))
+                if candidates:
+                    _distance, cp_x, cp_y = min(candidates, key=lambda item: item[0])
+                    normalized_checkpoints.append(Checkpoint(int(cp_x), int(cp_y)))
+            self.checkpoints = normalized_checkpoints
         self.exit_rect = pygame.Rect(data["exit"][0], data["exit"][1], 54, 82)
         self.secret_rooms = [
             {"rect": pygame.Rect(x, y, w, h), "name": name, "found": False}
@@ -3128,7 +3193,8 @@ class Game:
             self.notice_timer = 4.0
 
     def level_is_unlocked(self, index: int) -> bool:
-        return index < int(self.save_data.get("unlocked_levels", 1))
+        # The imported test map is always available and never gates campaign progress.
+        return index == 10 or index < int(self.save_data.get("unlocked_levels", 1))
 
     def character_is_unlocked(self, character_id: str) -> bool:
         return character_id != "flyer" or bool(self.save_data.get("unlocked_flyer", False))
@@ -3962,8 +4028,9 @@ class Game:
                     channel.stop()
         except pygame.error:
             pass
-        self.save_data["last_level"] = int(index)
-        self.save_progress()
+        if index < 10:
+            self.save_data["last_level"] = int(index)
+            self.save_progress()
         self.level = Level(index)
         if self.level.coin_doubler is not None and str(index) in self.save_data.get("collected_doublers", []):
             self.level.coin_doubler.collected = True
@@ -4144,8 +4211,18 @@ class Game:
 
 
     def complete_current_level(self) -> None:
-        # Ignore duplicate exit triggers after the result screen has opened.
+        # The imported editor map is a sandbox test: clear it without changing
+        # campaign completion, unlocks, boss flags, or the resume sector.
         if self.mode != "playing":
+            return
+        if self.level_index == 10:
+            self.score += 500
+            self.last_rating = self.calculate_level_rating()
+            self.pending_next_level = None
+            self.notice = "TEST LEVEL CLEARED // CAMPAIGN UNCHANGED"
+            self.notice_timer = 3.2
+            self.save_progress()
+            self.mode = "level_result"
             return
         completed_key = str(self.level_index)
         if completed_key not in self.save_data["completed_levels"]:
@@ -5579,7 +5656,7 @@ class Game:
         self.camera_x += (target - self.camera_x) * min(1.0, dt * 6.5)
 
         # Sector 01 uses a vertical dead-zone camera; all other sectors keep their original framing.
-        if self.level_index == 0:
+        if self.level_index in (0, 10):
             screen_y = self.player.y - self.camera_y
             target_y = self.camera_y
             if screen_y < 190:
@@ -7696,9 +7773,12 @@ class Game:
                   (WIDTH // 2, 118), center=True)
         for i, data in enumerate(LEVELS):
             unlocked = self.level_is_unlocked(i)
-            col, row = i // 5, i % 5
-            rect = pygame.Rect(190 + col * 390, 180 + row * 62, 350, 48)
-            label = f"0{i + 1}  //  {data['name']}" if unlocked else f"LOCKED  //  0{i + 1}"
+            col, row = i % 3, i // 3
+            rect = pygame.Rect(45 + col * 350, 180 + row * 62, 320, 48)
+            if i == 10:
+                label = "11  //  TEST MAP" if unlocked else "LOCKED  //  11"
+            else:
+                label = f"{i + 1:02d}  //  {data['name']}" if unlocked else f"LOCKED  //  {i + 1:02d}"
             self.draw_button_at(label, rect, self.level_select_selection == i)
         self.draw_button("BACK TO MENU", 510, False, width=290)
         if self.menu_notice_timer > 0:
@@ -8239,6 +8319,21 @@ class Game:
     def draw_level_result(self) -> None:
         self.draw_background(THEMES[self.level_index], self.level_index)
         grade = self.last_rating.get("grade", "B")
+        if self.level_index == 10:
+            grade_color = {"S": YELLOW, "A": CYAN, "B": (180, 190, 210), "C": PINK}.get(grade, WHITE)
+            draw_text(self.screen, self.font_l, "TEST MAP CLEARED", WHITE,
+                      (WIDTH // 2, 105), center=True)
+            draw_glow(self.screen, WIDTH // 2, 250, grade_color, 90)
+            draw_text(self.screen, self.font_xl, grade, grade_color,
+                      (WIDTH // 2, 240), center=True)
+            draw_text(self.screen, self.font_m, self.level.name, WHITE,
+                      (WIDTH // 2, 335), center=True)
+            draw_text(self.screen, self.font_xs, "CAMPAIGN PROGRESS WAS NOT CHANGED",
+                      CYAN, (WIDTH // 2, 405), center=True, shadow=False)
+            self.draw_button("BACK TO LEVEL SELECT", 530, True, width=340)
+            draw_text(self.screen, self.font_xs, "ENTER TO RETURN",
+                      MUTED, (WIDTH // 2, 594), center=True, shadow=False)
+            return
         grade_color = {"S": YELLOW, "A": CYAN, "B": (180, 190, 210), "C": PINK}.get(grade, WHITE)
         if self.level_index == 2 and self.pending_next_level == 3:
             draw_text(self.screen, self.font_l, "SECTOR CLEARED", WHITE,
