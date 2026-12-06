@@ -39,7 +39,9 @@ def smoke_build(relative_path: str, module_name: str) -> None:
     try:
         game = module.Game()
         assert game.mode == "menu"
-        game.open_menu_item(7)
+        # The standalone mode remains smoke-tested directly, but is no longer
+        # exposed as a button in OXYGEN's main menu.
+        game.start_autumn_hills()
         assert game.mode == "autumn_hills"
         scene = game.autumn_hills_scene
         assert scene is not None
