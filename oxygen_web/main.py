@@ -1642,7 +1642,6 @@ LEVELS.extend([
                     (5000,175,110,70,"FINAL CACHE")],
         "exit": (5790,393)
     }
-    }
 ])
 
 # Sector 11 is a direct import of the user's Level Editor map. It is isolated
