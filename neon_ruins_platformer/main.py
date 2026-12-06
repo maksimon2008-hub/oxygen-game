@@ -25,6 +25,7 @@ import pygame
 
 from autumn_hills import AutumnHillsScene
 from awakening import AwakeningScene
+from continuation import ContinuationScene
 
 # -----------------------------------------------------------------------------
 # Configuration
@@ -752,8 +753,8 @@ LEVELS = [
         "exit": (3492, 466),
     },
     {
-        "name": "PURPLE STATIC",
-        "subtitle": "EVERY MEMORY HAS A PRICE",
+        "name": "LAST SIGNAL",
+        "subtitle": "ARCHIVE // RESTORE THE NAVIGATION MODULE",
         "width": 3900,
         "spawn": (80, 410),
         "platforms": [
@@ -783,7 +784,7 @@ LEVELS = [
         "exit": (3770, 393),
     },
     {
-        "name": "RED AFTERGLOW",
+        "name": "THE SURFACE",
         "subtitle": "ONE MORE STEP INTO THE UNKNOWN",
         "width": 4350,
         "spawn": (80, 410),
@@ -1898,6 +1899,14 @@ class Game:
         self.shake = 0.0
         self.pause_selection = 0
         self.map_open = False
+        self.navigation_unlocked = bool(self.save_data.get("navigation_module", False))
+        self.continuation_scene = ContinuationScene(WIDTH, HEIGHT, "detail")
+        self.continuation_dash_used = False
+        self.continuation_last_dash_x = None
+        self.continuation_terminal_complete = self.navigation_unlocked
+        self.continuation_terminal_elapsed = -1.0
+        self.continuation_gate_elapsed = -1.0
+        self.continuation_transition_timer = 0.0
         self.menu_selection = 0
         self.skill_selection = 0
         self.journal_selection = 0
@@ -2743,6 +2752,12 @@ class Game:
 
     def load_level(self, index: int) -> None:
         self.map_open = False
+        self.continuation_dash_used = False
+        self.continuation_last_dash_x = None
+        self.continuation_terminal_complete = bool(self.save_data.get("navigation_module", False))
+        self.continuation_terminal_elapsed = -1.0
+        self.continuation_gate_elapsed = -1.0
+        self.continuation_transition_timer = 0.0
         self.is_arena_mode = False
         self.boss_arena_active = False
         self.boss_arena_bounds = None
@@ -2755,6 +2770,18 @@ class Game:
         self.save_data["last_level"] = int(index)
         self.save_progress()
         self.level = Level(index)
+        if index in (1, 2):
+            self.level.coins = []
+            self.level.cassettes = []
+            self.level.drones = []
+            self.level.seekers = []
+            self.level.spiders = []
+            self.level.turrets = []
+            self.level.saws = []
+            self.level.spikes = []
+            self.level.lasers = []
+            self.level.secret_rooms = []
+            self.level.coin_doubler = None
         if self.level.coin_doubler is not None and str(index) in self.save_data.get("collected_doublers", []):
             self.level.coin_doubler.collected = True
         for coin_index, coin in enumerate(self.level.coins):
@@ -2762,7 +2789,7 @@ class Game:
         self.awakening_scene = (AwakeningScene(WIDTH, HEIGHT,
                                 seen=bool(self.save_data.get("awakening_seen", False)))
                                if index == 0 else None)
-        character_id = "runner" if index == 0 else self.character_id
+        character_id = "runner" if index in (0, 1, 2) else self.character_id
         self.player = Player(self.level.spawn, character_id,
                              speed_level=self.save_data["speed_level"])
         self.awakening_door_solid = None
@@ -2795,8 +2822,71 @@ class Game:
         self.level_secrets = sum(1 for secret in self.level.secret_rooms if secret["found"])
         self.mode = "playing"
 
+    def handle_continuation_interaction(self) -> None:
+        if (self.level_index != 1 or self.continuation_terminal_complete
+                or self.continuation_terminal_elapsed >= 0):
+            return
+        if not self.level.checkpoints:
+            self.notice = "ARCHIVE TERMINAL // ADD A CHECKPOINT MARKER IN THE EDITOR"
+            self.notice_timer = 3.0
+            return
+        terminal = self.level.checkpoints[0]
+        if abs(self.player.x + self.player.w / 2 - terminal.x) > 112:
+            self.notice = "ARCHIVE TERMINAL // SIGNAL OUT OF RANGE"
+            self.notice_timer = 1.8
+        elif (not self.continuation_dash_used or self.continuation_last_dash_x is None
+              or abs(self.continuation_last_dash_x - terminal.x) > 720):
+            self.notice = "ACCESS LOCKED // DASH THROUGH THE COLLAPSED ACCESS"
+            self.notice_timer = 2.8
+        else:
+            self.continuation_terminal_elapsed = 0.0
+            self.notice = "ARCHIVE TRANSFER // RECOVERING NAVIGATION DATA"
+            self.notice_timer = ContinuationScene.TERMINAL_LENGTH + 1.0
+
+    def draw_continuation_hud(self) -> None:
+        if self.level_index not in (1, 2):
+            return
+        label = "LAST SIGNAL // ARCHIVE TERMINAL" if self.level_index == 1 else "THE SURFACE // UNKNOWN TERRITORY"
+        color = (102, 211, 205) if self.level_index == 1 else (187, 205, 176)
+        draw_text(self.screen, self.font_xs, label, color, (WIDTH // 2, 36), center=True, shadow=False)
+        if self.level_index == 1 and not self.continuation_terminal_complete and self.level.checkpoints:
+            terminal = self.level.checkpoints[0]
+            sx, sy = int(terminal.x - self.camera_x), int(terminal.y - self.camera_y - 82)
+            draw_text(self.screen, self.font_xs, "ARCHIVE // DASH ACCESS // E / Y", WHITE,
+                      (sx, sy), center=True, shadow=True)
+            draw_text(self.screen, self.font_xs,
+                      "DASH THROUGH THE COLLAPSED ACCESS, THEN RECOVER THE NAV MODULE",
+                      (181, 200, 202), (WIDTH // 2, HEIGHT - 45), center=True, shadow=True)
+        elif self.level_index == 1:
+            draw_text(self.screen, self.font_xs, f"{self.map_control_hint()} // MAP     REACH THE AIRLOCK",
+                      color, (WIDTH // 2, HEIGHT - 45), center=True, shadow=True)
+        else:
+            draw_text(self.screen, self.font_xs, f"{self.map_control_hint()} // MAP" if self.navigation_unlocked else "FIND THE SIGNAL THAT LEADS BELOW",
+                      color, (WIDTH // 2, HEIGHT - 45), center=True, shadow=True)
+        if self.continuation_gate_elapsed >= 0:
+            alpha = int(235 * min(1.0, self.continuation_gate_elapsed / ContinuationScene.GATE_LENGTH))
+            self.continuation_scene.draw_fade(self.screen, (2, 5, 9), alpha)
+            self.continuation_scene.draw_alarm(self.screen, self.time)
+        elif self.continuation_transition_timer > 0:
+            self.continuation_scene.draw_fade(self.screen, (192, 220, 205),
+                175 * self.continuation_transition_timer / 0.85)
+
+    def map_control_hint(self) -> str:
+        try:
+            if pygame.joystick.get_count() > 0:
+                return "LB"
+        except pygame.error:
+            pass
+        return "TAB"
+
     def restart_level(self) -> None:
         self.map_open = False
+        self.continuation_dash_used = False
+        self.continuation_last_dash_x = None
+        self.continuation_terminal_complete = bool(self.save_data.get("navigation_module", False))
+        self.continuation_gate_elapsed = -1.0
+        self.continuation_transition_timer = 0.0
+        self.continuation_terminal_elapsed = -1.0
         if self.is_arena_mode:
             self.start_arena_mode()
             return
@@ -2810,11 +2900,24 @@ class Game:
         self.boss_fight_elapsed = 0.0
         self.boss_crystal_delay = random.uniform(25.0, 50.0)
         self.level = Level(self.level_index)
+        if self.level_index in (1, 2):
+            self.level.coins = []
+            self.level.cassettes = []
+            self.level.drones = []
+            self.level.seekers = []
+            self.level.spiders = []
+            self.level.turrets = []
+            self.level.saws = []
+            self.level.spikes = []
+            self.level.lasers = []
+            self.level.secret_rooms = []
+            self.level.coin_doubler = None
         if self.level.coin_doubler is not None and str(self.level_index) in self.save_data.get("collected_doublers", []):
             self.level.coin_doubler.collected = True
         for coin_index, coin in enumerate(self.level.coins):
             coin.collected = f"{self.level_index}:{coin_index}" in self.collected_coin_keys
-        self.player = Player(self.level.spawn, self.character_id,
+        runner_id = "runner" if self.level_index in (1, 2) else self.character_id
+        self.player = Player(self.level.spawn, runner_id,
                              speed_level=self.save_data["speed_level"])
         self.apply_player_skills()
         if getattr(self, "run_filter_hp_bonus", False):
@@ -3181,6 +3284,14 @@ class Game:
                 self.menu_selection = 0
             return
 
+        if event.type == pygame.JOYBUTTONDOWN and self.mode == "playing" and self.level_index in (1, 2):
+            if event.button == 4 and self.navigation_unlocked:
+                self.map_open = not self.map_open
+                return
+            if event.button == 3 and self.level_index == 1:
+                self.handle_continuation_interaction()
+                return
+
         if event.type == pygame.JOYBUTTONDOWN and self.mode == "playing" and self.is_awakening_sector():
             # Standard SDL/XInput face-button order: A=0, B=1, X=2, Y=3.
             if event.button == 2:
@@ -3373,10 +3484,15 @@ class Game:
                         self.restart_level()
                     return
                 if event.key == pygame.K_TAB:
-                    self.map_open = not self.map_open
+                    if self.level_index in (1, 2) and self.navigation_unlocked:
+                        self.map_open = not self.map_open
+                    return
                 elif self.map_open and event.key == pygame.K_ESCAPE:
                     self.map_open = False
                 elif self.map_open:
+                    return
+                elif event.key in (pygame.K_e, pygame.K_RETURN) and self.level_index == 1:
+                    self.handle_continuation_interaction()
                     return
                 elif event.key in (pygame.K_SPACE, pygame.K_w, pygame.K_UP):
                     if self.player.character_id == "flyer" and not self.player.on_ground:
@@ -3608,6 +3724,28 @@ class Game:
             return
         if self.mode != "playing" or self.map_open:
             return
+        self.continuation_transition_timer = max(0.0, self.continuation_transition_timer - dt)
+        if self.level_index in (1, 2) and self.player.dash_time > 0:
+            self.continuation_dash_used = True
+            self.continuation_last_dash_x = self.player.x + self.player.w / 2
+        if self.level_index == 1 and self.continuation_terminal_elapsed >= 0:
+            self.continuation_terminal_elapsed += dt
+            if self.continuation_terminal_elapsed >= ContinuationScene.TERMINAL_LENGTH:
+                self.continuation_terminal_complete = True
+                self.navigation_unlocked = True
+                self.save_data["navigation_module"] = True
+                if self.level.checkpoints:
+                    self.level.checkpoints[0].active = True
+                self.save_progress()
+                self.notice = "NAVIGATION MODULE RECOVERED // AWAKENING COMPLETE"
+                self.notice_timer = 5.0
+        if self.level_index == 1 and self.continuation_gate_elapsed >= 0:
+            self.continuation_gate_elapsed += dt
+            if self.continuation_gate_elapsed >= ContinuationScene.GATE_LENGTH:
+                self.complete_current_level()
+                self.load_level(2)
+                self.continuation_transition_timer = 0.85
+            return
         if self.is_awakening_sector():
             self.update_awakening_scene(dt)
             if self.awakening_scene.in_cinematic:
@@ -3807,6 +3945,8 @@ class Game:
 
         # Checkpoints.
         for cp in self.level.checkpoints:
+            if self.level_index == 1:
+                continue
             if not cp.active and player_rect.colliderect(cp.rect):
                 cp.active = True
                 self.level.checkpoint_spawn = (cp.x - 15, cp.y - self.player.h)
@@ -3931,7 +4071,12 @@ class Game:
 
         # Exit gate.
         if self.mode == "playing" and self.player.rect.colliderect(self.level.exit_rect):
-            if self.is_awakening_sector() and not self.awakening_scene.powered:
+            if self.level_index == 1:
+                if self.navigation_unlocked and self.continuation_gate_elapsed < 0:
+                    self.continuation_gate_elapsed = 0.0
+                    self.notice = "AIRLOCK // EMERGENCY POWER // OPENING"
+                    self.notice_timer = 4.0
+            elif self.is_awakening_sector() and not self.awakening_scene.powered:
                 pass
             elif self.level.boss is not None and not self.level.boss.defeated:
                 self.notice = f"DEFEAT {self.level.boss.name} // EXIT SEALED"
@@ -4324,6 +4469,14 @@ class Game:
             self.draw_messenger_sector_one_environment(theme)
         else:
             self.draw_background(theme)
+        if self.level_index in (1, 2):
+            self.continuation_scene.graphics_mode = getattr(self, "graphics_mode", "detail")
+            self.continuation_scene.draw(
+                self.screen, self.level_index, self.camera_x, self.time,
+                powered=(self.level_index == 2 or self.continuation_terminal_complete),
+                player_screen=(int(self.player.x + self.player.w / 2 - self.camera_x),
+                               int(self.player.y + self.player.h / 2 - self.camera_y)),
+            )
 
         # Background glyphs use a gentler vertical parallax than the playable layer.
         for i in range(7):
@@ -4336,8 +4489,12 @@ class Game:
                 pygame.draw.line(self.screen, (26, 44, 70), (x, y - 31), (x, y + 31), 1)
 
         for platform in self.level.platforms:
-            draw_platform(self.screen, platform, self.camera_x, accent,
-                          self.level_index, self.camera_y)
+            if self.level_index in (1, 2):
+                self.continuation_scene.draw_platform(self.screen, platform, self.camera_x,
+                                                      self.camera_y, self.level_index)
+            else:
+                draw_platform(self.screen, platform, self.camera_x, accent,
+                              self.level_index, self.camera_y)
         for pad in self.level.launch_pads:
             px = int(pad.x - self.camera_x)
             pad_y = int(pad.y - self.camera_y)
@@ -4522,7 +4679,7 @@ class Game:
         accent, accent2 = theme["accent"], theme["accent2"]
         draw_text(self.screen, self.font_l, "SECTOR MAP", WHITE,
                   (WIDTH // 2, 48), center=True, shadow=False)
-        draw_text(self.screen, self.font_xs, "TAB / ESC  CLOSE MAP",
+        draw_text(self.screen, self.font_xs, f"{self.map_control_hint()}  CLOSE MAP",
                   MUTED, (WIDTH // 2, 91), center=True, shadow=False)
 
         map_rect = pygame.Rect(54, 145, WIDTH - 108, 330)
@@ -5148,6 +5305,8 @@ class Game:
         elif self.mode in ("playing", "paused"):
             self.draw_world()
             self.draw_hud()
+            if self.mode == "playing" and self.level_index in (1, 2):
+                self.draw_continuation_hud()
             if self.map_open and self.mode == "playing":
                 self.draw_sector_map()
             if self.mode == "paused":

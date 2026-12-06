@@ -503,6 +503,7 @@ function show_infobox() {
             <button class="mobile-direction" id="mobile-right" type="button" aria-label="Вправо">▶</button>
         </div>
         <div id="mobile-buttons">
+            <button class="mobile-action" id="mobile-map" type="button" style="display:none">MAP</button>
             <button class="mobile-action" id="mobile-fire" type="button">FIRE</button>
             <button class="mobile-action" id="mobile-jump" type="button">JUMP</button>
         </div>
@@ -622,6 +623,7 @@ frameborder="1"
         const jump = document.getElementById("mobile-jump");
         const fire = document.getElementById("mobile-fire");
         const menu = document.getElementById("mobile-menu");
+        const map = document.getElementById("mobile-map");
         if (!left || !right || !jump || !fire || !menu) return;
 
         window.oxygen_touch_left = false;
@@ -633,11 +635,16 @@ frameborder="1"
         window.oxygen_touch_dash = false;
         window.oxygen_touch_interact = false;
         window.oxygen_touch_menu = false;
+        window.oxygen_touch_map = false;
         // Queue taps instead of relying on a short click/hold that the
         // Python game loop could miss on a high-latency mobile frame.
         menu.addEventListener("pointerdown", event => {
             event.preventDefault();
             window.oxygen_touch_menu = true;
+        });
+        map?.addEventListener("pointerdown", event => {
+            event.preventDefault();
+            window.oxygen_touch_map = true;
         });
 
         // Track each finger independently. This allows left and right to be
@@ -721,6 +728,8 @@ frameborder="1"
         window.oxygen_pad_jump = false;
         window.oxygen_pad_jump_tap = false;
         window.oxygen_pad_action = false;
+        window.oxygen_pad_interact = false;
+        window.oxygen_pad_map = false;
         window.oxygen_pad_menu = false;
         window.oxygen_pad_up = window.oxygen_pad_down = false;
         window.oxygen_pad_left = window.oxygen_pad_right = false;
@@ -761,11 +770,15 @@ frameborder="1"
                 const down = !!buttons[13]?.pressed || (axes.length > 1 && axes[1] > 0.55);
                 const a = !!buttons[0]?.pressed;
                 const x = !!buttons[2]?.pressed;
+                const y = !!buttons[3]?.pressed;
+                const lb = !!buttons[4]?.pressed;
                 const menuPressed = !!buttons[9]?.pressed;
                 window.oxygen_pad_axis = left === right ? 0 : (right ? 1 : -1);
                 window.oxygen_pad_jump = a;
                 window.oxygen_pad_jump_tap = window.oxygen_pad_jump_tap || (a && !padPrevious.a);
                 window.oxygen_pad_action = window.oxygen_pad_action || (x && !padPrevious.x);
+                window.oxygen_pad_interact = window.oxygen_pad_interact || (y && !padPrevious.y);
+                window.oxygen_pad_map = window.oxygen_pad_map || (lb && !padPrevious.lb);
                 window.oxygen_pad_menu = window.oxygen_pad_menu || (menuPressed && !padPrevious.menu);
                 window.oxygen_pad_up = up; window.oxygen_pad_down = down;
                 window.oxygen_pad_left = left; window.oxygen_pad_right = right;
@@ -773,7 +786,7 @@ frameborder="1"
                 window.oxygen_pad_name = pad.id || "Xbox Controller";
                 if (lastPadIndex !== pad.index) console.log("OXYGEN gamepad:", pad.id, "mapping:", pad.mapping);
                 lastPadIndex = pad.index;
-                padPrevious = { a, x, menu: menuPressed };
+                padPrevious = { a, x, y, lb, menu: menuPressed };
                 padStatus.textContent = "ГЕЙМПАД ПОДКЛЮЧЁН: " + (pad.id || "КОНТРОЛЛЕР");
                 padStatus.style.color = "#62f5d6";
                 padStatus.style.display = "block";

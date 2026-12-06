@@ -45,7 +45,7 @@ class AwakeningSectorTests(unittest.TestCase):
             self.assertIn("from awakening import AwakeningScene", source)
             self.assertIn("self.awakening_scene.draw(", source)
             self.assertIn("self.awakening_scene.draw_hud(", source)
-            self.assertIn('"runner" if index == 0 else self.character_id', source)
+            self.assertIn('"runner" if index in (0, 1, 2) else self.character_id', source)
             self.assertIn('self.awakening_scene.powered', source)
 
     def test_required_scene_details_are_present(self):
