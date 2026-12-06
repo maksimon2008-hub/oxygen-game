@@ -139,12 +139,9 @@ class AwakeningScene:
                 self.dialog_timer = 4.8
                 return "generator_online"
 
-        # Once VANTA is free to explore, keep him framed with a smooth
-        # horizontal follow camera. The intro's deliberate cinematic pan
-        # remains untouched.
-        if self.stage in ("explore", "powering", "powered"):
-            target_x = self.player_camera_target(player)
-            self.camera_x += (target_x - self.camera_x) * min(1.0, dt * 6.5)
+        # Exploration camera is owned by the main game loop after player
+        # physics. Do not smooth it here: two camera updates per frame caused
+        # visible jitter when the player approached the generator.
         return None
 
     def player_camera_target(self, player) -> float:
